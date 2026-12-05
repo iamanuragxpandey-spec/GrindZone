@@ -7,7 +7,7 @@ import {
   cookieOptions,
   clearCookieOptions,
 } from "../utils/token.js";
-import { createUser, findByEmail, findById } from "../models/userModel.js";
+import { createUser, findByEmail, findById } from "../models/userModels.js";
 
 export async function register(req, res) {
   const error = validateRegister(req.body);

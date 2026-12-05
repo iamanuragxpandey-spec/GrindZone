@@ -20,7 +20,7 @@ app.use(logger);
 
 
 app.get("/",(req,res)=>{
-    res.send("Backend says hello to you!11")
+    res.send("GrindZone backend is running")
 });
 
 app.get("/api/health",(req,res)=>{
