@@ -1,24 +1,38 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import AuthLayout from "../components/AuthLayout.jsx";
 import FormField from "../components/FormField.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
 
 export default function Login() {
+  const { user, login } = useAuth();
+  const location = useLocation();
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  if (user) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     if (!form.email.trim() || !form.password) {
       setError("Email and password are required");
       return;
     }
     setError("");
-    console.log("Login form is valid (not connected to the backend yet)");
+    setSubmitting(true);
+    try {
+      await login(form.email.trim(), form.password);
+    } catch (err) {
+      setError(err.message);
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -29,6 +43,12 @@ export default function Login() {
       <form onSubmit={handleSubmit} className="rounded-3xl border border-line bg-panel p-8">
         <h2 className="text-3xl font-black">Welcome back</h2>
         <p className="mt-1 text-sm text-muted">Log in to continue your grind.</p>
+
+        {location.state?.registered && (
+          <p className="mt-4 rounded-xl border border-good bg-good/10 px-3 py-2 text-sm text-good">
+            Account created. Please log in.
+          </p>
+        )}
 
         {error && (
           <p className="mt-4 rounded-xl border border-danger bg-danger/10 px-3 py-2 text-sm text-danger">
@@ -43,9 +63,10 @@ export default function Login() {
 
         <button
           type="submit"
-          className="mt-6 w-full rounded-xl bg-linear-to-br from-brand to-brand2 px-4 py-3 font-black text-white"
+          disabled={submitting}
+          className="mt-6 w-full rounded-xl bg-linear-to-br from-brand to-brand2 px-4 py-3 font-black text-white disabled:opacity-60"
         >
-          Login
+          {submitting ? "Logging in..." : "Login"}
         </button>
 
         <p className="mt-5 text-center text-sm text-muted">
