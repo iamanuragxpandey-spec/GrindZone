@@ -1,15 +1,23 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import AuthLayout from "../components/AuthLayout.jsx";
 import FormField from "../components/FormField.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function Register() {
+  const { user, register } = useAuth();
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     name: "", email: "", password: "", confirm: "", accepted: false,
   });
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  if (user) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   function handleChange(e) {
     const { name, type, value, checked } = e.target;
@@ -26,12 +34,20 @@ export default function Register() {
     return "";
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     const message = validate();
     setError(message);
     if (message) return;
-    console.log("Register form is valid (not connected to the backend yet)");
+
+    setSubmitting(true);
+    try {
+      await register(form.name.trim(), form.email.trim(), form.password);
+      navigate("/login", { state: { registered: true } });
+    } catch (err) {
+      setError(err.message);
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -73,9 +89,10 @@ export default function Register() {
 
         <button
           type="submit"
-          className="mt-6 w-full rounded-xl bg-linear-to-br from-brand to-brand2 px-4 py-3 font-black text-white"
+          disabled={submitting}
+          className="mt-6 w-full rounded-xl bg-linear-to-br from-brand to-brand2 px-4 py-3 font-black text-white disabled:opacity-60"
         >
-          Register
+          {submitting ? "Creating account..." : "Register"}
         </button>
 
         <p className="mt-5 text-center text-sm text-muted">
