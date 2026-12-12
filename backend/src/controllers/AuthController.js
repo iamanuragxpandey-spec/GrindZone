@@ -50,3 +50,11 @@ export async function login(req, res) {
     },
   });
 }
+export function logout(req, res) {
+  res.clearCookie(COOKIE_NAME, clearCookieOptions);
+  res.json({ message: "Logged out successfully" });
+}
+
+export function me(req, res) {
+  res.json({ user: req.user });
+}
