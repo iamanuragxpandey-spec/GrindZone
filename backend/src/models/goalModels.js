@@ -46,3 +46,29 @@ export async function findById(id) {
   );
   return result.rows[0];
 }
+export async function create(userId, data) {
+  const result = await pool.query(
+    `INSERT INTO goals (user_id, title, subject, priority, daily_minutes, due_date)
+VALUES ($1, $2, $3, $4, $5, $6)
+RETURNING id`,
+    [userId, data.title, data.subject, data.priority, data.daily_minutes, data.due_date],
+  );
+  return findById(result.rows[0].id);
+}
+
+export async function update(id, data) {
+  await pool.query(
+    `UPDATE goals
+SET title = $1, subject = $2, priority = $3, daily_minutes = $4,
+due_date = $5, status = $6, updated_at = NOW()
+WHERE id = $7`,
+    [data.title, data.subject, data.priority, data.daily_minutes, data.due_date, data.status, id],
+  );
+  return findById(id);
+}
+
+export async function remove(id) {
+  const goal = await findById(id);
+  await pool.query("DELETE FROM goals WHERE id = $1", [id]);
+  return goal;
+}
