@@ -19,3 +19,30 @@ updated_at TIMESTAMP NOT NULL DEFAULT NOW()
 )
 `);
 }
+const COLUMNS = `g.id, g.user_id, g.title, g.subject, g.priority, g.daily_minutes,
+to_char(g.due_date, 'YYYY-MM-DD') AS due_date, g.status, g.created_at, g.updated_at`;
+
+export async function findAllByUser(userId) {
+  const result = await pool.query(
+    `SELECT ${COLUMNS} FROM goals g WHERE g.user_id = $1 ORDER BY g.id DESC`,
+    [userId],
+  );
+  return result.rows;
+}
+
+export async function findAll() {
+  const result = await pool.query(
+    `SELECT ${COLUMNS}, u.name AS owner_name, u.email AS owner_email
+FROM goals g JOIN users u ON u.id = g.user_id
+ORDER BY g.id DESC`,
+  );
+  return result.rows;
+}
+
+export async function findById(id) {
+  const result = await pool.query(
+    `SELECT ${COLUMNS} FROM goals g WHERE g.id = $1`,
+    [id],
+  );
+  return result.rows[0];
+}
