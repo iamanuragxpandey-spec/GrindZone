@@ -6,6 +6,7 @@ import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
 import Terms from "./pages/Terms.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
+import Goals from "./pages/Goals.jsx";
 
 export default function App() {
   return (
@@ -24,6 +25,7 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+      <Route path="/goals" element={<ProtectedRoute><Goals /></ProtectedRoute>} />
       </Routes>
     </>
   );
