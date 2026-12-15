@@ -8,6 +8,7 @@ import {ensureDatabase , testConnection } from "./src/config/db.js";
 import {initDb} from "./src/config/initDb.js";
 import cookieParser from "cookie-parser"; 
 import authRoutes from "./src/routes/AuthRoutes.js";
+import goalRoutes from "./src/routes/goalRoutes.js";
 import cors from "cors";
 
 
@@ -40,6 +41,7 @@ app.get("/api/about",(req,res)=>{
 
 app.use("/api/students",studentsRoutes);
 app.use("/api/auth",authRoutes);
+app.use("/api/goals",goalRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
