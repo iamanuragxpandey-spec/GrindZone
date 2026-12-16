@@ -95,12 +95,12 @@ export default function Goals() {
               {goals.length} total, {doneCount} done
             </p>
           </div>
-          <button
+          {!isAdmin && <button
             onClick={() => openForm()}
             className="rounded-xl bg-linear-to-br from-brand to-brand2 px-5 py-3 font-black text-white"
           >
             Add goal
-          </button>
+          </button>}
         </div>
 
         {notice && (
@@ -124,7 +124,7 @@ export default function Goals() {
         <div className="mt-8">
           {loading && <p className="text-muted">Loading goals...</p>}
           {!loading && goals.length === 0 && (
-            <p className="text-muted">No goals yet. Click "Add goal" to create your first one.</p>
+            <p className="text-muted">{isAdmin ? "No student goals yet." : "No goals yet. Click the Add goal button to create your first one."}</p>
           )}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {goals.map((goal) => (
