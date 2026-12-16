@@ -63,6 +63,15 @@ export default function Dashboard() {
           {user.role === "admin" ? "Review all goals" : "My study goals"}
         </Link>
 
+        {user.role === "admin" && (
+          <Link
+            to="/admin/users"
+            className="ml-3 mt-5 inline-block rounded-xl border border-line bg-panel2 px-5 py-3 font-black text-white hover:border-brand"
+          >
+            Manage users
+          </Link>
+        )}
+
         <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {details.map((d) => (
             <div key={d.label} className="rounded-2xl border border-line bg-panel p-5">
