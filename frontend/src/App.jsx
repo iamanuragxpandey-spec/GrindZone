@@ -7,6 +7,8 @@ import Register from "./pages/Register.jsx";
 import Terms from "./pages/Terms.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Goals from "./pages/Goals.jsx";
+import AdminUsers from "./pages/AdminUsers.jsx";
+import RoleRoute from "./routes/RoleRoute.jsx";
 
 export default function App() {
   return (
@@ -26,6 +28,7 @@ export default function App() {
           }
         />
       <Route path="/goals" element={<ProtectedRoute><Goals /></ProtectedRoute>} />
+      <Route path="/admin/users" element={<ProtectedRoute><RoleRoute roles={["admin"]}><AdminUsers /></RoleRoute></ProtectedRoute>} />
       </Routes>
     </>
   );
