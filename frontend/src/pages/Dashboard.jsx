@@ -52,7 +52,7 @@ export default function Dashboard() {
       </header>
 
       <main className="mx-auto max-w-5xl px-6 py-10">
-        <p className="text-xs font-black tracking-[0.15em] text-neon">STUDENT COMMAND CENTER</p>
+        <p className="text-xs font-black tracking-[0.15em] text-neon">{user.role === "admin" ? "ADMIN COMMAND CENTER" : "STUDENT COMMAND CENTER"}</p>
         <h1 className="mt-1 text-3xl font-black sm:text-4xl">Welcome, {user.name}</h1>
         <p className="mt-2 text-muted">Here are your account details.</p>
 
@@ -60,7 +60,7 @@ export default function Dashboard() {
           to="/goals"
           className="mt-5 inline-block rounded-xl bg-linear-to-br from-brand to-brand2 px-5 py-3 font-black text-white"
         >
-          My study goals
+          {user.role === "admin" ? "Review all goals" : "My study goals"}
         </Link>
 
         <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
