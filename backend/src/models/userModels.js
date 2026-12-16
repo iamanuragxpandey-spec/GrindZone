@@ -36,3 +36,12 @@ RETURNING ${PUBLIC_COLUMNS}`,
   );
   return result.rows[0];
 }
+export async function findAllWithGoalCount() {
+  const result = await pool.query(
+    `SELECT u.id, u.name, u.email, u.role, u.created_at, COUNT(g.id)::int AS goal_count
+FROM users u LEFT JOIN goals g ON g.user_id = u.id
+GROUP BY u.id
+ORDER BY u.id`,
+  );
+  return result.rows;
+}

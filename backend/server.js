@@ -9,6 +9,7 @@ import {initDb} from "./src/config/initDb.js";
 import cookieParser from "cookie-parser"; 
 import authRoutes from "./src/routes/AuthRoutes.js";
 import goalRoutes from "./src/routes/goalRoutes.js";
+import userRoutes from "./src/routes/userRoutes.js";
 import cors from "cors";
 
 
@@ -42,6 +43,7 @@ app.get("/api/about",(req,res)=>{
 app.use("/api/students",studentsRoutes);
 app.use("/api/auth",authRoutes);
 app.use("/api/goals",goalRoutes);
+app.use("/api/users",userRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
