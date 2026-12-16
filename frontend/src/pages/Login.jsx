@@ -3,11 +3,13 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 import AuthLayout from "../components/AuthLayout.jsx";
 import FormField from "../components/FormField.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import { validateLogin } from "../utils/validators.js";
 
 export default function Login() {
   const { user, login } = useAuth();
   const location = useLocation();
   const [form, setForm] = useState({ email: "", password: "" });
+  const [errors, setErrors] = useState({});
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -16,15 +18,17 @@ export default function Login() {
   }
 
   function handleChange(e) {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setForm({ ...form, [name]: value });
+    setErrors({ ...errors, [name]: undefined });
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
-    if (!form.email.trim() || !form.password) {
-      setError("Email and password are required");
-      return;
-    }
+    const found = validateLogin(form);
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
+
     setError("");
     setSubmitting(true);
     try {
@@ -40,7 +44,7 @@ export default function Login() {
       heading="Learn. Focus. Level up."
       text="Build your learning routine, stay consistent, and compete while you grow."
     >
-      <form onSubmit={handleSubmit} className="rounded-3xl border border-line bg-panel p-8">
+      <form onSubmit={handleSubmit} noValidate className="rounded-3xl border border-line bg-panel p-8">
         <h2 className="text-3xl font-black">Welcome back</h2>
         <p className="mt-1 text-sm text-muted">Log in to continue your grind.</p>
 
@@ -57,9 +61,9 @@ export default function Login() {
         )}
 
         <FormField label="Email" id="email" type="email" placeholder="you@example.com"
-          value={form.email} onChange={handleChange} />
+          value={form.email} onChange={handleChange} error={errors.email} />
         <FormField label="Password" id="password" type="password" placeholder="Your password"
-          value={form.password} onChange={handleChange} />
+          value={form.password} onChange={handleChange} error={errors.password} />
 
         <button
           type="submit"
