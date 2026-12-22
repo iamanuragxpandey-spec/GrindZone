@@ -48,3 +48,10 @@ ORDER BY u.id`,
 export async function addAvatarColumn() {
   await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_path TEXT");
 }
+export async function setAvatar(id, avatarPath) {
+  const result = await pool.query(
+    `UPDATE users SET avatar_path = $1 WHERE id = $2 RETURNING ${PUBLIC_COLUMNS}`,
+    [avatarPath, id],
+  );
+  return result.rows[0];
+}
