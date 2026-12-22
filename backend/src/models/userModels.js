@@ -13,7 +13,7 @@ created_at TIMESTAMP NOT NULL DEFAULT NOW()
 `);
 }
 
-const PUBLIC_COLUMNS = "id, name, email, role, created_at";
+const PUBLIC_COLUMNS = "id, name, email, role, avatar_path, created_at";
 export async function findByEmail(email) {
   const result = await pool.query("SELECT * FROM users WHERE email = $1", [
     email,
