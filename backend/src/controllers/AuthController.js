@@ -7,22 +7,35 @@ import {
   cookieOptions,
   clearCookieOptions,
 } from "../utils/token.js";
-import { createUser, findByEmail, findById } from "../models/userModels.js";
+import { createUser, findByEmail, setAvatar } from "../models/userModels.js";
+import { removeUpload } from "../utils/files.js";
 
 export async function register(req, res) {
-  const error = validateRegister(req.body);
-  if (error) {
-    throw new AppError(error, 400);
+  // multer already saved the picture (if there was one) before we get here.
+  const avatarPath = req.file ? `avatars/${req.file.filename}` : null;
+  try {
+    const error = validateRegister(req.body);
+    if (error) {
+      throw new AppError(error, 400);
+    }
+    if (!avatarPath) {
+      throw new AppError("Profile picture is required", 400);
+    }
+    const name = req.body.name.trim();
+    const email = req.body.email.trim().toLowerCase();
+    const existing = await findByEmail(email);
+    if (existing) {
+      throw new AppError("Email already registered", 409);
+    }
+    const passwordHash = await bcrypt.hash(req.body.password, 10);
+    const created = await createUser(name, email, passwordHash);
+    const user = await setAvatar(created.id, avatarPath);
+    res.status(201).json({ message: "Registered successfully", user });
+  } catch (error) {
+    // Registration failed, so do not keep the uploaded picture.
+    await removeUpload(avatarPath);
+    throw error;
   }
-  const name = req.body.name.trim();
-  const email = req.body.email.trim().toLowerCase();
-  const existing = await findByEmail(email);
-  if (existing) {
-    throw new AppError("Email already registered", 409);
-  }
-  const passwordHash = await bcrypt.hash(req.body.password, 10);
-  const user = await createUser(name, email, passwordHash);
-  res.status(201).json({ message: "Registered successfully", user });
 }
 
 export async function login(req, res) {
@@ -47,9 +60,11 @@ export async function login(req, res) {
       name: user.name,
       email: user.email,
       role: user.role,
+      avatar_path: user.avatar_path,
     },
   });
 }
+
 export function logout(req, res) {
   res.clearCookie(COOKIE_NAME, clearCookieOptions);
   res.json({ message: "Logged out successfully" });
