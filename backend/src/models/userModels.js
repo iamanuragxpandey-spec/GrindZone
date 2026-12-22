@@ -45,3 +45,6 @@ ORDER BY u.id`,
   );
   return result.rows;
 }
+export async function addAvatarColumn() {
+  await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_path TEXT");
+}
