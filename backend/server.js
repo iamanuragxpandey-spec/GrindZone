@@ -10,6 +10,9 @@ import cookieParser from "cookie-parser";
 import authRoutes from "./src/routes/AuthRoutes.js";
 import goalRoutes from "./src/routes/goalRoutes.js";
 import userRoutes from "./src/routes/userRoutes.js";
+import path from "node:path";
+import { UPLOAD_ROOT } from "./src/config/paths.js";
+import profileRoutes from "./src/routes/profileRoutes.js";
 import cors from "cors";
 
 
@@ -44,6 +47,8 @@ app.use("/api/students",studentsRoutes);
 app.use("/api/auth",authRoutes);
 app.use("/api/goals",goalRoutes);
 app.use("/api/users",userRoutes);
+app.use("/api/profile",profileRoutes);
+app.use("/uploads/avatars", express.static(path.join(UPLOAD_ROOT, "avatars"), { maxAge: "7d" }));
 
 app.use(notFound);
 app.use(errorHandler);
