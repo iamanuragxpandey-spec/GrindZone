@@ -60,3 +60,13 @@ export function validateGoal({ title, subject, daily_minutes, due_date }) {
   }
   return errors;
 }
+const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const AVATAR_MAX_SIZE = 2 * 1024 * 1024;
+
+// Returns an error message, or "" when the picture is fine.
+export function validateAvatarFile(file) {
+  if (!file) return "Profile picture is required";
+  if (!AVATAR_TYPES.includes(file.type)) return "Picture must be a JPG, PNG or WebP image";
+  if (file.size > AVATAR_MAX_SIZE) return "Picture must be 2 MB or smaller";
+  return "";
+}
