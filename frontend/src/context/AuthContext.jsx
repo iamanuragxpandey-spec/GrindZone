@@ -23,8 +23,9 @@ export function AuthProvider({ children }) {
     return data.user;
   }
 
-  async function register(name, email, password) {
-    return api("/auth/register", { method: "POST", body: { name, email, password } });
+  // formData holds name, email, password and the avatar file.
+  async function register(formData) {
+    return api("/auth/register", { method: "POST", body: formData });
   }
 
   async function logout() {
@@ -35,8 +36,22 @@ export function AuthProvider({ children }) {
     }
   }
 
+  // Reload the user from the server (for example after earning XP).
+  async function refreshUser() {
+    const data = await api("/auth/me");
+    setUser(data.user);
+    return data.user;
+  }
+
+  // Replace the user with fresh data we already have.
+  function updateUser(nextUser) {
+    setUser(nextUser);
+  }
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider
+      value={{ user, loading, login, register, logout, refreshUser, updateUser }}
+    >
       {children}
     </AuthContext.Provider>
   );
