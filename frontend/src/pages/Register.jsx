@@ -2,8 +2,9 @@ import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import AuthLayout from "../components/AuthLayout.jsx";
 import FormField from "../components/FormField.jsx";
+import AvatarPicker from "../components/AvatarPicker.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
-import { validateRegister } from "../utils/validators.js";
+import { validateRegister, validateAvatarFile } from "../utils/validators.js";
 
 export default function Register() {
   const { user, register } = useAuth();
@@ -11,6 +12,7 @@ export default function Register() {
   const [form, setForm] = useState({
     name: "", email: "", password: "", confirm: "", accepted: false,
   });
+  const [avatar, setAvatar] = useState(null);
   const [errors, setErrors] = useState({});
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -25,16 +27,29 @@ export default function Register() {
     setErrors({ ...errors, [name]: undefined });
   }
 
+  function handleAvatar(file) {
+    setAvatar(file);
+    setErrors({ ...errors, avatar: undefined });
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
     const found = validateRegister(form);
+    const avatarError = validateAvatarFile(avatar);
+    if (avatarError) found.avatar = avatarError;
     setErrors(found);
     if (Object.keys(found).length > 0) return;
+
+    const data = new FormData();
+    data.append("name", form.name.trim());
+    data.append("email", form.email.trim());
+    data.append("password", form.password);
+    data.append("avatar", avatar);
 
     setError("");
     setSubmitting(true);
     try {
-      await register(form.name.trim(), form.email.trim(), form.password);
+      await register(data);
       navigate("/login", { state: { registered: true } });
     } catch (err) {
       setError(err.message);
@@ -56,6 +71,8 @@ export default function Register() {
             {error}
           </p>
         )}
+
+        <AvatarPicker file={avatar} onChange={handleAvatar} error={errors.avatar} />
 
         <FormField label="Name" id="name" type="text" placeholder="Your name"
           value={form.name} onChange={handleChange} error={errors.name} />
