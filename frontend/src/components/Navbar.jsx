@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
+import Avatar from "./Avatar.jsx";
 
 export default function Navbar() {
   const { user } = useAuth();
@@ -11,6 +12,7 @@ export default function Navbar() {
       </Link>
       <nav className="flex items-center gap-2.5 text-sm font-bold text-muted sm:gap-6 sm:text-base">
         <Link to="/terms" className="hover:text-white">Terms</Link>
+        {user && <Link to="/profile" aria-label="Your profile"><Avatar user={user} size={32} /></Link>}
         {user ? (
           <Link
             to="/dashboard"
