@@ -60,3 +60,10 @@ export const uploadChallengeImage = createUploader({
   maxSize: 3 * 1024 * 1024,
   field: "image",
 });
+// Admin can attach either an image or a PDF to a challenge.
+export const uploadChallengeFile = createUploader({
+  folder: "challenges",
+  types: { ...IMAGE_TYPES, ...PDF_TYPES },
+  maxSize: 5 * 1024 * 1024,
+  field: "attachment",
+});
