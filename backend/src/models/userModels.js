@@ -55,3 +55,7 @@ export async function setAvatar(id, avatarPath) {
   );
   return result.rows[0];
 }
+export async function addRewardColumns() {
+  await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS xp INTEGER NOT NULL DEFAULT 0");
+  await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS coins INTEGER NOT NULL DEFAULT 0");
+}
