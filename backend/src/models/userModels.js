@@ -13,7 +13,7 @@ created_at TIMESTAMP NOT NULL DEFAULT NOW()
 `);
 }
 
-const PUBLIC_COLUMNS = "id, name, email, role, avatar_path, created_at";
+const PUBLIC_COLUMNS = "id, name, email, role, avatar_path, xp, coins, created_at";
 export async function findByEmail(email) {
   const result = await pool.query("SELECT * FROM users WHERE email = $1", [
     email,
@@ -54,4 +54,8 @@ export async function setAvatar(id, avatarPath) {
     [avatarPath, id],
   );
   return result.rows[0];
+}
+export async function addRewardColumns() {
+  await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS xp INTEGER NOT NULL DEFAULT 0");
+  await pool.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS coins INTEGER NOT NULL DEFAULT 0");
 }

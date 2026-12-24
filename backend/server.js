@@ -13,6 +13,7 @@ import userRoutes from "./src/routes/userRoutes.js";
 import path from "node:path";
 import { UPLOAD_ROOT } from "./src/config/paths.js";
 import profileRoutes from "./src/routes/profileRoutes.js";
+import challengeRoutes from "./src/routes/challengeRoutes.js";
 import cors from "cors";
 
 
@@ -48,6 +49,8 @@ app.use("/api/auth",authRoutes);
 app.use("/api/goals",goalRoutes);
 app.use("/api/users",userRoutes);
 app.use("/api/profile",profileRoutes);
+app.use("/api/challenges", challengeRoutes);
+app.use("/uploads/challenges", express.static(path.join(UPLOAD_ROOT, "challenges"), { maxAge: "7d" }));
 app.use("/uploads/avatars", express.static(path.join(UPLOAD_ROOT, "avatars"), { maxAge: "7d" }));
 
 app.use(notFound);
