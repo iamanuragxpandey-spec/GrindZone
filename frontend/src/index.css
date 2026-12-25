@@ -20,3 +20,19 @@ body {
   background: linear-gradient(135deg, #0a0d14 0%, #0c1120 100%);
   color: #f5f7fb;
 }
+
+@theme {
+  --color-paper: #f5efe1;
+  --color-paper2: #ece3cd;
+  --color-paperline: #dcd2bc;
+  --color-ink: #1c1a17;
+  --color-ink2: #5b564c;
+  --color-action: #6a4cf5;
+  --font-display: Fraunces, Georgia, serif;
+  --font-body: "Public Sans", "Segoe UI", sans-serif;
+  --font-hand: Caveat, cursive;
+}
+
+html {
+  scroll-behavior: smooth;
+}
