@@ -36,3 +36,19 @@ body {
 html {
   scroll-behavior: smooth;
 }
+@theme {
+  --color-band: #1c1a17;
+  --color-bandtext: #f5efe1;
+}
+
+/* Dark mode: same navy look as the rest of the app. */
+html.dark {
+  --color-paper: #0a0d14;
+  --color-paper2: #121722;
+  --color-paperline: #273043;
+  --color-ink: #f5f7fb;
+  --color-ink2: #8e99ad;
+  --color-action: #7c5cff;
+  --color-band: #121722;
+  --color-bandtext: #f5f7fb;
+}
