@@ -5,7 +5,7 @@ export default function FinalCta() {
   const { user } = useAuth();
 
   return (
-    <section className="bg-ink text-paper">
+    <section className="bg-band text-bandtext">
       <div className="mx-auto flex w-full max-w-[1400px] flex-col items-start gap-8 px-5 py-16 sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:px-12 lg:py-20">
         <div>
           <p className="font-hand text-2xl text-[#ffd166] sm:text-3xl">still here? good.</p>
