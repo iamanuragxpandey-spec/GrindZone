@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
+import ThemeToggle from "./ThemeToggle.jsx";
 
 export default function LandingHeader() {
   const { user } = useAuth();
@@ -12,6 +13,7 @@ export default function LandingHeader() {
       <nav className="flex items-center gap-4 text-sm font-semibold text-ink2 sm:gap-7 sm:text-base">
         <a href="#how" className="hidden hover:text-ink sm:inline">How it works</a>
         <a href="#faq" className="hidden hover:text-ink sm:inline">Questions</a>
+        <ThemeToggle />
         {user ? (
           <Link to="/dashboard" className="rounded-lg bg-action px-4 py-2 font-bold text-white hover:bg-[#5a3de0]">
             Open dashboard
