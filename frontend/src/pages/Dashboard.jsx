@@ -1,5 +1,8 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
+import AppHeader from "../components/AppHeader.jsx";
+import Avatar from "../components/Avatar.jsx";
+import { getLevel } from "../utils/level.js";
 
 function formatDate(value) {
   return new Date(value).toLocaleDateString(undefined, {
@@ -20,6 +23,8 @@ function formatTime(value) {
 export default function Dashboard() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const isAdmin = user.role === "admin";
+  const { level, into, needed } = getLevel(user.xp);
 
   async function handleLogout() {
     await logout();
@@ -37,42 +42,96 @@ export default function Dashboard() {
     { label: "Account created (time)", value: formatTime(user.created_at) },
   ];
 
+  const links = isAdmin
+    ? [
+        { to: "/admin/challenges", title: "Manage challenges", text: "Create, edit and delete daily challenges." },
+        { to: "/goals", title: "Review all goals", text: "See every student's study goals." },
+        { to: "/admin/users", title: "Manage users", text: "See all registered accounts." },
+        { to: "/profile", title: "Profile", text: "Change your profile picture." },
+      ]
+    : [
+        { to: "/challenges", title: "Daily challenges", text: "Finish challenges to earn XP and coins." },
+        { to: "/goals", title: "My study goals", text: "Plan and track what you want to learn." },
+        { to: "/profile", title: "Profile", text: "Change your profile picture." },
+      ];
+
   return (
     <div className="min-h-screen">
-      <header className="flex items-center justify-between border-b border-line bg-[#0b0f18] px-4 py-4 sm:px-8">
-        <span className="text-xl font-black sm:text-2xl">
-          GRIND<span className="text-neon">ZONE</span>
-        </span>
+      <AppHeader>
+        <Link
+          to="/profile"
+          className="flex items-center gap-2 rounded-xl border border-line bg-panel2 px-3 py-1.5 font-bold text-white hover:border-brand"
+        >
+          <Avatar user={user} size={28} />
+          <span className="hidden sm:inline">Profile</span>
+        </Link>
         <button
           onClick={handleLogout}
           className="rounded-xl border border-line bg-panel2 px-4 py-2 font-bold text-white hover:border-brand"
         >
           Logout
         </button>
-      </header>
+      </AppHeader>
 
       <main className="mx-auto max-w-5xl px-6 py-10">
-        <p className="text-xs font-black tracking-[0.15em] text-neon">{user.role === "admin" ? "ADMIN COMMAND CENTER" : "STUDENT COMMAND CENTER"}</p>
-        <h1 className="mt-1 text-3xl font-black sm:text-4xl">Welcome, {user.name}</h1>
-        <p className="mt-2 text-muted">Here are your account details.</p>
+        <div className="flex items-center gap-4">
+          <Avatar user={user} size={64} />
+          <div>
+            <p className="text-xs font-black tracking-[0.15em] text-neon">
+              {isAdmin ? "ADMIN COMMAND CENTER" : "STUDENT COMMAND CENTER"}
+            </p>
+            <h1 className="mt-1 text-3xl font-black sm:text-4xl">Welcome, {user.name}</h1>
+          </div>
+        </div>
 
-        <Link
-          to="/goals"
-          className="mt-5 inline-block rounded-xl bg-linear-to-br from-brand to-brand2 px-5 py-3 font-black text-white"
-        >
-          {user.role === "admin" ? "Review all goals" : "My study goals"}
-        </Link>
-
-        {user.role === "admin" && (
+        {!isAdmin && !user.avatar_path && (
           <Link
-            to="/admin/users"
-            className="ml-3 mt-5 inline-block rounded-xl border border-line bg-panel2 px-5 py-3 font-black text-white hover:border-brand"
+            to="/profile"
+            className="mt-6 block rounded-2xl border border-gold bg-gold/10 px-4 py-3 text-sm font-bold text-gold"
           >
-            Manage users
+            Your profile picture is missing. Add one on your profile page.
           </Link>
         )}
 
-        <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {!isAdmin && (
+          <section className="mt-6 rounded-3xl border border-line bg-panel p-6">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-xs font-extrabold uppercase tracking-wider text-muted">Level</p>
+                <p className="text-4xl font-black">{level}</p>
+              </div>
+              <div className="text-right">
+                <p className="text-sm text-muted">{user.xp} XP total</p>
+                <p className="text-sm font-bold text-gold">{user.coins} coins</p>
+              </div>
+            </div>
+            <div className="mt-4 h-3 overflow-hidden rounded-full bg-panel2">
+              <div
+                className="h-full rounded-full bg-brand"
+                style={{ width: `${(into / needed) * 100}%` }}
+              />
+            </div>
+            <p className="mt-2 text-xs text-muted">
+              {needed - into} XP to reach level {level + 1}
+            </p>
+          </section>
+        )}
+
+        <section className="mt-6 grid gap-4 sm:grid-cols-2">
+          {links.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className="rounded-2xl border border-line bg-panel p-5 hover:border-brand"
+            >
+              <p className="text-lg font-black">{item.title}</p>
+              <p className="mt-1 text-sm text-muted">{item.text}</p>
+            </Link>
+          ))}
+        </section>
+
+        <h2 className="mt-10 text-xl font-black">Account details</h2>
+        <section className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {details.map((d) => (
             <div key={d.label} className="rounded-2xl border border-line bg-panel p-5">
               <p className="text-xs font-extrabold uppercase tracking-wider text-muted">{d.label}</p>
