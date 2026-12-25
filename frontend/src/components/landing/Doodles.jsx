@@ -97,8 +97,9 @@ export function NotebookPage({ className = "" }) {
 }
 
 export function GoalDoodle({ className = "" }) {
+  const INK = "currentColor";
   return (
-    <svg viewBox="0 0 96 96" className={className} fill="none" aria-hidden="true">
+    <svg viewBox="0 0 96 96" className={`text-ink ${className}`} fill="none" aria-hidden="true">
       <path d="M12 76 C 30 72, 50 78, 84 70" stroke={INK} strokeWidth="4" strokeLinecap="round" />
       <path d="M26 54 L60 18 L74 32 L40 68 Z" fill="#ffd166" stroke={INK} strokeWidth="3.5" strokeLinejoin="round" />
       <path d="M26 54 L18 78 L40 68" fill="#fffaf0" stroke={INK} strokeWidth="3.5" strokeLinejoin="round" />
@@ -108,8 +109,9 @@ export function GoalDoodle({ className = "" }) {
 }
 
 export function ChallengeDoodle({ className = "" }) {
+  const INK = "currentColor";
   return (
-    <svg viewBox="0 0 96 96" className={className} fill="none" aria-hidden="true">
+    <svg viewBox="0 0 96 96" className={`text-ink ${className}`} fill="none" aria-hidden="true">
       <path
         d="M48 12 C 68 12, 78 28, 72 44 C 68 54, 60 58, 60 68 L36 68 C 36 58, 28 54, 24 44 C 18 28, 28 12, 48 12 Z"
         fill="#ffd166"
@@ -125,8 +127,9 @@ export function ChallengeDoodle({ className = "" }) {
 }
 
 export function LevelDoodle({ className = "" }) {
+  const INK = "currentColor";
   return (
-    <svg viewBox="0 0 96 96" className={className} fill="none" aria-hidden="true">
+    <svg viewBox="0 0 96 96" className={`text-ink ${className}`} fill="none" aria-hidden="true">
       <path
         d="M10 84 L10 66 L34 66 L34 48 L58 48 L58 30 L86 30 L86 84 Z"
         fill="#fffaf0"
