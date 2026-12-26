@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createChallenge, updateChallenge } from "../api/challenges.js";
+import { createChallenge, updateChallenge } from "../../api/challenges.js";
 
 const ATTACHMENT_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
 const MAX_ATTACHMENT = 5 * 1024 * 1024;
