@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import AppHeader from "../components/AppHeader.jsx";
 import ChallengeAttachment from "../components/ChallengeAttachment.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
-import { getChallenges, completeChallenge } from "../api/challenges.js";
+import { getChallenges, submitAnswer } from "../api/challenges.js";
 import { getLevel } from "../utils/level.js";
 
 const DIFFICULTY_STYLE = {
@@ -18,6 +18,8 @@ export default function Challenges() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [answers, setAnswers] = useState({});
+  const [feedback, setFeedback] = useState({});
   const [busyId, setBusyId] = useState(null);
 
   useEffect(() => {
@@ -27,25 +29,48 @@ export default function Challenges() {
       .finally(() => setLoading(false));
   }, []);
 
-  async function handleComplete(challenge) {
+  function setAnswer(id, value) {
+    setAnswers((current) => ({ ...current, [id]: value }));
+    setFeedback((current) => ({ ...current, [id]: "" }));
+  }
+
+  function showFeedback(id, text) {
+    setFeedback((current) => ({ ...current, [id]: text }));
+  }
+
+  async function handleSubmit(e, challenge) {
+    e.preventDefault();
+    const answer = (answers[challenge.id] ?? "").trim();
+    if (!answer) {
+      showFeedback(challenge.id, "Type or pick an answer first.");
+      return;
+    }
     setBusyId(challenge.id);
-    setError("");
     setMessage("");
     try {
       const levelBefore = getLevel(user.xp).level;
-      const result = await completeChallenge(challenge.id);
-      setChallenges((list) =>
-        list.map((item) => (item.id === challenge.id ? { ...item, completed: true } : item)),
-      );
-      updateUser(result.user);
-      const levelAfter = getLevel(result.user.xp).level;
-      let text = `+${result.reward.xp} XP and +${result.reward.coins} coins.`;
-      if (levelAfter > levelBefore) {
-        text += ` Level up! You are now level ${levelAfter}.`;
+      const result = await submitAnswer(challenge.id, answer);
+      if (result.correct) {
+        setChallenges((list) =>
+          list.map((item) => (item.id === challenge.id ? { ...item, completed: true } : item)),
+        );
+        updateUser(result.user);
+        const levelAfter = getLevel(result.user.xp).level;
+        let text = `Correct! +${result.reward.xp} XP and +${result.reward.coins} coins.`;
+        if (levelAfter > levelBefore) {
+          text += ` Level up! You are now level ${levelAfter}.`;
+        }
+        setMessage(text);
+      } else {
+        setChallenges((list) =>
+          list.map((item) =>
+            item.id === challenge.id ? { ...item, attempts_left: result.attempts_left } : item,
+          ),
+        );
+        showFeedback(challenge.id, result.message);
       }
-      setMessage(text);
     } catch (err) {
-      setError(err.message);
+      showFeedback(challenge.id, err.message);
     } finally {
       setBusyId(null);
     }
@@ -93,7 +118,7 @@ export default function Challenges() {
           {challenges.map((challenge) => (
             <article
               key={challenge.id}
-              className="flex flex-col rounded-2xl border border-line bg-panel p-5"
+              className="flex flex-col rounded-[22px] border border-line bg-panel p-5"
             >
               <div className="flex flex-wrap items-center gap-2 text-xs font-black uppercase tracking-wider">
                 <span className="rounded-full border border-line px-2 py-0.5 text-muted">
@@ -109,24 +134,66 @@ export default function Challenges() {
               <p className="mt-2 whitespace-pre-line text-sm text-muted">{challenge.description}</p>
               <ChallengeAttachment path={challenge.attachment_path} title={challenge.title} />
 
-              <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
-                <p className="text-sm font-bold text-gold">
-                  +{challenge.xp_reward} XP · +{challenge.coin_reward} coins
+              <p className="mt-auto pt-5 text-sm font-bold text-gold">
+                +{challenge.xp_reward} XP · +{challenge.coin_reward} coins
+              </p>
+
+              {challenge.completed ? (
+                <p className="mt-3 rounded-xl border border-good px-4 py-2 text-center text-sm font-black text-good">
+                  Completed
                 </p>
-                {challenge.completed ? (
-                  <span className="rounded-xl border border-good px-4 py-2 text-sm font-black text-good">
-                    Completed
-                  </span>
-                ) : (
-                  <button
-                    onClick={() => handleComplete(challenge)}
-                    disabled={busyId === challenge.id}
-                    className="rounded-xl bg-brand px-4 py-2 text-sm font-black text-white disabled:opacity-60"
-                  >
-                    {busyId === challenge.id ? "Saving..." : "Mark as done"}
-                  </button>
-                )}
-              </div>
+              ) : challenge.attempts_left === 0 ? (
+                <p className="mt-3 rounded-xl border border-danger px-4 py-2 text-center text-sm font-black text-danger">
+                  No attempts left
+                </p>
+              ) : (
+                <form onSubmit={(e) => handleSubmit(e, challenge)} className="mt-3">
+                  {challenge.options?.length >= 2 ? (
+                    <div className="space-y-2">
+                      {challenge.options.map((option) => (
+                        <label
+                          key={option}
+                          className="flex cursor-pointer items-center gap-3 rounded-xl border border-line bg-panel2 px-3 py-2 text-sm hover:border-brand"
+                        >
+                          <input
+                            type="radio"
+                            name={`answer-${challenge.id}`}
+                            value={option}
+                            checked={answers[challenge.id] === option}
+                            onChange={() => setAnswer(challenge.id, option)}
+                            className="accent-brand"
+                          />
+                          {option}
+                        </label>
+                      ))}
+                    </div>
+                  ) : (
+                    <input
+                      value={answers[challenge.id] ?? ""}
+                      onChange={(e) => setAnswer(challenge.id, e.target.value)}
+                      placeholder="Type your answer"
+                      className="w-full rounded-xl border border-line bg-panel2 px-3 py-2 text-white outline-none focus:border-brand"
+                    />
+                  )}
+
+                  {feedback[challenge.id] && (
+                    <p className="mt-2 text-sm font-bold text-gold">{feedback[challenge.id]}</p>
+                  )}
+
+                  <div className="mt-3 flex items-center justify-between gap-3">
+                    <p className="text-xs text-muted">
+                      {challenge.attempts_left} wrong {challenge.attempts_left === 1 ? "try" : "tries"} left
+                    </p>
+                    <button
+                      type="submit"
+                      disabled={busyId === challenge.id}
+                      className="rounded-xl bg-brand px-4 py-2 text-sm font-black text-white disabled:opacity-60"
+                    >
+                      {busyId === challenge.id ? "Checking..." : "Submit answer"}
+                    </button>
+                  </div>
+                </form>
+              )}
             </article>
           ))}
         </section>
