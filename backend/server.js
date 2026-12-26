@@ -7,7 +7,7 @@ import {errorHandler} from "./src/middleware/errorHandler.js";
 import {ensureDatabase , testConnection } from "./src/config/db.js";
 import {initDb} from "./src/config/initDb.js";
 import cookieParser from "cookie-parser"; 
-import authRoutes from "./src/routes/AuthRoutes.js";
+import authRoutes from "./src/routes/authRoutes.js";
 import goalRoutes from "./src/routes/goalRoutes.js";
 import userRoutes from "./src/routes/userRoutes.js";
 import path from "node:path";
