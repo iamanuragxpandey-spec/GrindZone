@@ -1,4 +1,4 @@
-import { uploadUrl } from "../utils/urls.js";
+import { uploadUrl } from "../../utils/urls.js";
 
 export default function Avatar({ user, size = 40, className = "" }) {
   const src = uploadUrl(user?.avatar_path);

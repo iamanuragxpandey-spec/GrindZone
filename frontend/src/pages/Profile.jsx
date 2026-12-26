@@ -2,8 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { api } from "../api/api.js";
-import Avatar from "../components/Avatar.jsx";
-import AvatarPicker from "../components/AvatarPicker.jsx";
+import Avatar from "../components/ui/Avatar.jsx";
+import AvatarPicker from "../components/ui/AvatarPicker.jsx";
 import { validateAvatarFile } from "../utils/validators.js";
 
 export default function Profile() {

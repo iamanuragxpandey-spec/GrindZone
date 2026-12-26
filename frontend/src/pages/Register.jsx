@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import AuthLayout from "../components/layout/AuthLayout.jsx";
-import FormField from "../components/FormField.jsx";
-import AvatarPicker from "../components/AvatarPicker.jsx";
+import FormField from "../components/ui/FormField.jsx";
+import AvatarPicker from "../components/ui/AvatarPicker.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { validateRegister, validateAvatarFile } from "../utils/validators.js";
 

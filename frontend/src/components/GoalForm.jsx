@@ -1,5 +1,5 @@
 import { useState } from "react";
-import FormField from "./FormField.jsx";
+import FormField from "./ui/FormField.jsx";
 import { validateGoal } from "../utils/validators.js";
 
 const EMPTY = {
