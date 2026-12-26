@@ -1,50 +1,120 @@
 # GrindZone
 
-GrindZone is a gamified learning platform: daily study plans, focus sessions, battles, XP and coins.
+A gamified study and focus platform for students. Set study goals, finish daily challenges, earn XP and coins, and level up.
+Built as a college web-development project, sprint by sprint. Web first, Android later.
 
-## Stack
-- Backend: Node.js, Express, PostgreSQL
-- Frontend: React (JSX), Vite, Tailwind CSS
+## Tech stack
 
-## Run the backend
-1. Copy `backend/.env.example` to `backend/.env` and fill in your values.
-2. `cd backend`
-3. `npm install`
-4. `npm run dev`
+| Part | Tools |
+| --- | --- |
+| Backend | Node.js (ES modules), Express 5, PostgreSQL (pg), bcryptjs, JWT in an httpOnly cookie, multer 2 |
+| Frontend | React 19, Vite, react-router-dom 7, Tailwind CSS v4 |
+| Testing | Postman collection |
 
-The server runs on http://localhost:8000 and creates the users and goals tables on start.
+## Roles
 
-## Run the frontend
-1. `cd frontend`
-2. `npm install`
-3. `npm run dev`
-
-Open http://localhost:5173.
-
-## Roles (RBAC)
 | Role | What they can do |
-|------|------------------|
-| student | Create, read, update and delete their own study goals |
-| admin | Read all goals, delete any goal, open the admin users page |
+| --- | --- |
+| Student | Register with a required profile picture, manage own goals, answer daily challenges, earn XP and coins |
+| Admin | Manage users, create/edit/delete daily challenges (with image or PDF), profile picture is optional |
 
-New accounts are students. An admin is promoted with SQL:
-`UPDATE users SET role = 'admin' WHERE email = 'you@example.com';`
+## Features so far
+
+- Sprints 1-4: auth (register/login/logout), JWT cookie, role-based access, goals CRUD, admin user list, frontend pages with protected routes.
+- Sprint 5: file uploads (profile pictures, challenge images/PDFs) with type, size and content checks; profile page; daily challenges CRUD; server-side answer checking with 3 wrong tries; XP, coins and levels; dashboard built from the Figma design; long-scroll landing page with light/dark mode; cleaner folder structure; Postman collection.
+
+## Run it locally
+
+Needs Node 20+ and PostgreSQL.
+
+1. Backend: `cd backend`, create a `.env` file:
+Then `npm install` and `npm run dev`. Tables are created automatically on start.
+2. Frontend: `cd frontend`, `npm install`, `npm run dev` (opens on http://localhost:5173).
+3. Make an admin: register normally, then in pgAdmin run
+`UPDATE users SET role='admin' WHERE email='you@example.com';`
 
 ## API
-| Method | Route | Access |
-|--------|-------|--------|
-| POST | /api/auth/register | public |
-| POST | /api/auth/login | public |
-| GET | /api/auth/me | logged in |
-| GET | /api/goals | logged in (admin sees all) |
-| GET | /api/goals/:id | owner or admin |
-| POST | /api/goals | student |
-| PUT | /api/goals/:id | owner |
-| DELETE | /api/goals/:id | owner or admin |
-| GET | /api/users | admin |
 
-## Progress
-- Sprint 1: registration and login API
-- Sprint 2: auth and role middleware, CORS, frontend structure, landing, login, register and terms pages
-- Sprint 3: forms connected to the backend, protected dashboard
-- Sprint 4: study goals CRUD, role based access control, form validation, admin users page
+Base URL: `http://localhost:8000/api`. Login sets an httpOnly cookie called `token`.
+
+### Auth
+
+| Method | Endpoint | Who | Notes |
+| --- | --- | --- | --- |
+| POST | `/api/auth/register` | Public | multipart/form-data: name, email, password, avatar (required) |
+| POST | `/api/auth/login` | Public | JSON: email, password |
+| POST | `/api/auth/logout` | Logged in | Clears the cookie |
+| GET | `/api/auth/me` | Logged in | Current user with xp and coins |
+
+### Profile
+
+| Method | Endpoint | Who | Notes |
+| --- | --- | --- | --- |
+| PUT | `/api/profile/avatar` | Logged in | multipart field `avatar`, jpeg/png/webp, max 2 MB |
+| DELETE | `/api/profile/avatar` | Admin only | Students get 403, they must keep a picture |
+
+### Goals
+
+Goal routes live in `backend/src/routes/goalRoutes.js`: list, create, update and delete. Students manage their own goals.
+
+### Users
+
+| Method | Endpoint | Who | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/users` | Admin | List all users |
+
+### Challenges
+
+| Method | Endpoint | Who | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/challenges` | Logged in | Students: available challenges with `attempts_left`, never the answer. Admin: all, with `correct_answer` |
+| GET | `/api/challenges/:id` | Logged in | Same rules as the list |
+| POST | `/api/challenges` | Admin | multipart: title, subject, description, difficulty, xp_reward, coin_reward, available_on, correct_answer, options (one per line), optional `attachment` (image or PDF, max 5 MB) |
+| PUT | `/api/challenges/:id` | Admin | Same fields as create |
+| DELETE | `/api/challenges/:id` | Admin | Also removes the uploaded file |
+| POST | `/api/challenges/:id/answer` | Student | JSON: `{ "answer": "Earth" }` |
+
+### Answer endpoint rules
+
+`POST /api/challenges/:id/answer`
+
+| Case | Status | Response |
+| --- | --- | --- |
+| Correct | 200 | `correct: true`, XP and coins are added |
+| Wrong | 200 | `correct: false`, `attempts_left` |
+| Empty answer | 400 | Error message |
+| Challenge has no answer set | 400 | "This challenge has no answer set yet" |
+| Already completed | 409 | Cannot earn twice |
+| Out of tries (3 wrong) | 403 | Locked |
+| Admin calls it | 403 | Only students answer |
+
+Answers are checked on the server: trimmed, case-insensitive, extra spaces collapsed, trailing `.` or `!` ignored, and numbers match even with commas (`179,980` = `179980`).
+Level = `floor(xp / 100) + 1`.
+
+### Upload rules
+
+| Rule | Avatar | Challenge file |
+| --- | --- | --- |
+| Types | jpeg, png, webp | jpeg, png, webp, pdf |
+| Max size | 2 MB | 5 MB |
+| Checked | extension, mime type, first bytes of the file | same |
+| Saved as | random UUID name in `backend/uploads/` | same |
+
+Errors: `File type not allowed`, `File content does not match its type`, `File is too large`.
+
+## Folder structure
+
+## Testing
+
+Import `docs/postman/GrindZone.postman_collection.json` into Postman. Log in as student or admin first, then run the requests. Each request has a status-code test.
+
+## Commit style
+
+`type(scope): description`, for example `feat(challenges): add answer endpoint`. One branch per sprint, merged into `main`.
+
+## Roadmap
+
+- Sprint 6: ban users, appeal/report flow, more admin control, AI study schedule
+- Sprint 7: leaderboard and shop
+- Sprint 8: VS battles (Socket.io)
+- Sprint 9: Android app
