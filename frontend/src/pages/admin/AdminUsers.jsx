@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { getUsers } from "../api/users.js";
+import { getUsers } from "../../api/users.js";
 
 function formatDate(value) {
   return new Date(value).toLocaleDateString(undefined, {

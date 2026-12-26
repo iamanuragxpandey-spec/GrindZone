@@ -7,10 +7,10 @@ import Register from "./pages/public/Register.jsx";
 import Terms from "./pages/public/Terms.jsx";
 import Dashboard from "./pages/app/Dashboard.jsx";
 import Goals from "./pages/app/Goals.jsx";
-import AdminUsers from "./pages/AdminUsers.jsx";
+import AdminUsers from "./pages/admin/AdminUsers.jsx";
 import Profile from "./pages/app/Profile.jsx";
 import Challenges from "./pages/app/Challenges.jsx";
-import AdminChallenges from "./pages/AdminChallenges.jsx";
+import AdminChallenges from "./pages/admin/AdminChallenges.jsx";
 import RoleRoute from "./routes/RoleRoute.jsx";
 
 export default function App() {
