@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import AppHeader from "../components/layout/AppHeader.jsx";
-import ChallengeAttachment from "../components/challenges/ChallengeAttachment.jsx";
-import { useAuth } from "../context/AuthContext.jsx";
-import { getChallenges, submitAnswer } from "../api/challenges.js";
-import { getLevel } from "../utils/level.js";
+import AppHeader from "../../components/layout/AppHeader.jsx";
+import ChallengeAttachment from "../../components/challenges/ChallengeAttachment.jsx";
+import { useAuth } from "../../context/AuthContext.jsx";
+import { getChallenges, submitAnswer } from "../../api/challenges.js";
+import { getLevel } from "../../utils/level.js";
 
 const DIFFICULTY_STYLE = {
   easy: "border-good text-good",

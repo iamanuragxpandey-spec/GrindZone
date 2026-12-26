@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext.jsx";
-import AppHeader from "../components/layout/AppHeader.jsx";
-import Avatar from "../components/ui/Avatar.jsx";
-import { getChallenges } from "../api/challenges.js";
-import { getGoals } from "../api/goals.js";
-import { getUsers } from "../api/users.js";
-import { getLevel } from "../utils/level.js";
+import { useAuth } from "../../context/AuthContext.jsx";
+import AppHeader from "../../components/layout/AppHeader.jsx";
+import Avatar from "../../components/ui/Avatar.jsx";
+import { getChallenges } from "../../api/challenges.js";
+import { getGoals } from "../../api/goals.js";
+import { getUsers } from "../../api/users.js";
+import { getLevel } from "../../utils/level.js";
 
 function greeting() {
   const hour = new Date().getHours();
