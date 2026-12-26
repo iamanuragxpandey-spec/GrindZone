@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
-import AuthLayout from "../components/layout/AuthLayout.jsx";
-import FormField from "../components/ui/FormField.jsx";
-import { useAuth } from "../context/AuthContext.jsx";
-import { validateLogin } from "../utils/validators.js";
+import AuthLayout from "../../components/layout/AuthLayout.jsx";
+import FormField from "../../components/ui/FormField.jsx";
+import { useAuth } from "../../context/AuthContext.jsx";
+import { validateLogin } from "../../utils/validators.js";
 
 export default function Login() {
   const { user, login } = useAuth();
