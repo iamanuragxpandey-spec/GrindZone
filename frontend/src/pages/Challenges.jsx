@@ -64,7 +64,7 @@ export default function Challenges() {
         </Link>
       </AppHeader>
 
-      <main className="mx-auto max-w-5xl px-6 py-10">
+      <main className="mx-auto w-full max-w-[1600px] px-5 py-10 sm:px-8 lg:px-12">
         <p className="text-xs font-black tracking-[0.15em] text-neon">EARN XP AND COINS</p>
         <h1 className="mt-1 text-3xl font-black sm:text-4xl">Daily challenges</h1>
         <p className="mt-2 text-muted">

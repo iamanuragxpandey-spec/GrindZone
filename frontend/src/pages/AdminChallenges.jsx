@@ -60,7 +60,7 @@ export default function AdminChallenges() {
         </Link>
       </AppHeader>
 
-      <main className="mx-auto max-w-5xl px-6 py-10">
+      <main className="mx-auto w-full max-w-[1600px] px-5 py-10 sm:px-8 lg:px-12">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-xs font-black tracking-[0.15em] text-neon">ADMIN ONLY</p>
