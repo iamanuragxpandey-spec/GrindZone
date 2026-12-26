@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { getGoals, createGoal, updateGoal, deleteGoal } from "../api/goals.js";
-import GoalForm from "../components/GoalForm.jsx";
-import GoalCard from "../components/GoalCard.jsx";
+import GoalForm from "../components/goals/GoalForm.jsx";
+import GoalCard from "../components/goals/GoalCard.jsx";
 
 export default function Goals() {
   const { user } = useAuth();
