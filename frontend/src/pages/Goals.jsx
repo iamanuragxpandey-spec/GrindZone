@@ -126,7 +126,7 @@ export default function Goals() {
           {!loading && goals.length === 0 && (
             <p className="text-muted">{isAdmin ? "No student goals yet." : "No goals yet. Click the Add goal button to create your first one."}</p>
           )}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {goals.map((goal) => (
               <GoalCard
                 key={goal.id}
