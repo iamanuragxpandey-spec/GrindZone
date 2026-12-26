@@ -122,6 +122,14 @@ export default function AdminChallenges() {
               <p className="mt-2 whitespace-pre-line text-sm text-muted">{challenge.description}</p>
               <ChallengeAttachment path={challenge.attachment_path} title={challenge.title} />
 
+              <p className="mt-4 text-sm text-muted">
+                Answer:{" "}
+                {challenge.correct_answer ? (
+                  <span className="font-bold text-good">{challenge.correct_answer}</span>
+                ) : (
+                  <span className="font-bold text-danger">not set, edit this challenge</span>
+                )}
+              </p>
               <p className="mt-4 text-sm font-bold text-gold">
                 +{challenge.xp_reward} XP · +{challenge.coin_reward} coins
               </p>
