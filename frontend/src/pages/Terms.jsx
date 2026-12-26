@@ -1,5 +1,5 @@
-import Navbar from "../components/Navbar.jsx";
-import Footer from "../components/Footer.jsx";
+import Navbar from "../components/layout/Navbar.jsx";
+import Footer from "../components/layout/Footer.jsx";
 
 const sections = [
   { title: "1. Accepting these terms", text: "By creating a GrindZone account you agree to these terms. If you do not agree, please do not register." },

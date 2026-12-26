@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import AppHeader from "../components/AppHeader.jsx";
+import AppHeader from "../components/layout/AppHeader.jsx";
 import ChallengeAttachment from "../components/ChallengeAttachment.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { getChallenges, submitAnswer } from "../api/challenges.js";

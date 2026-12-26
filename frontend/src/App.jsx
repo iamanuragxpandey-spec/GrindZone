@@ -1,5 +1,5 @@
 import { Routes, Route } from "react-router-dom";
-import ScrollToTop from "./components/ScrollToTop.jsx";
+import ScrollToTop from "./components/layout/ScrollToTop.jsx";
 import ProtectedRoute from "./routes/ProtectedRoute.jsx";
 import Landing from "./pages/Landing.jsx";
 import Login from "./pages/Login.jsx";
