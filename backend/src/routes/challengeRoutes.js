@@ -8,7 +8,7 @@ import {
   createChallenge,
   updateChallenge,
   deleteChallenge,
-  completeChallenge,
+  submitAnswer,
 } from "../controllers/challengeControllers.js";
 
 const router = Router();
@@ -20,6 +20,6 @@ router.get("/:id", getChallenge);
 router.post("/", authorize("admin"), uploadChallengeFile, checkFileSignature, createChallenge);
 router.put("/:id", authorize("admin"), uploadChallengeFile, checkFileSignature, updateChallenge);
 router.delete("/:id", authorize("admin"), deleteChallenge);
-router.post("/:id/complete", authorize("student"), completeChallenge);
+router.post("/:id/answer", authorize("student"), submitAnswer);
 
 export default router;
