@@ -199,7 +199,7 @@ export default function ChallengeForm({ challenge, onSaved, onCancel }) {
         <button
           type="submit"
           disabled={busy}
-          className="rounded-xl bg-linear-to-br from-brand to-brand2 px-5 py-3 font-black text-white disabled:opacity-60"
+          className="rounded-xl bg-brand px-5 py-3 font-black text-white disabled:opacity-60"
         >
           {busy ? "Saving..." : challenge ? "Save changes" : "Create challenge"}
         </button>

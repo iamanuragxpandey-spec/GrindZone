@@ -121,7 +121,7 @@ export default function Challenges() {
                   <button
                     onClick={() => handleComplete(challenge)}
                     disabled={busyId === challenge.id}
-                    className="rounded-xl bg-linear-to-br from-brand to-brand2 px-4 py-2 text-sm font-black text-white disabled:opacity-60"
+                    className="rounded-xl bg-brand px-4 py-2 text-sm font-black text-white disabled:opacity-60"
                   >
                     {busyId === challenge.id ? "Saving..." : "Mark as done"}
                   </button>

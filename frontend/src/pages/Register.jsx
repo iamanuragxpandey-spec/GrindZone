@@ -100,7 +100,7 @@ export default function Register() {
         <button
           type="submit"
           disabled={submitting}
-          className="mt-6 w-full rounded-xl bg-linear-to-br from-brand to-brand2 px-4 py-3 font-black text-white disabled:opacity-60"
+          className="mt-6 w-full rounded-xl bg-brand px-4 py-3 font-black text-white disabled:opacity-60"
         >
           {submitting ? "Creating account..." : "Register"}
         </button>

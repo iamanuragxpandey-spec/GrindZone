@@ -97,7 +97,7 @@ export default function Goals() {
           </div>
           {!isAdmin && <button
             onClick={() => openForm()}
-            className="rounded-xl bg-linear-to-br from-brand to-brand2 px-5 py-3 font-black text-white"
+            className="rounded-xl bg-brand px-5 py-3 font-black text-white"
           >
             Add goal
           </button>}

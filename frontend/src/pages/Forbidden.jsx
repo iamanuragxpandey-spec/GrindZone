@@ -9,7 +9,7 @@ export default function Forbidden() {
         <p className="mt-2 text-muted">You do not have permission to open this page.</p>
         <Link
           to="/dashboard"
-          className="mt-6 inline-block rounded-xl bg-linear-to-br from-brand to-brand2 px-5 py-3 font-black text-white"
+          className="mt-6 inline-block rounded-xl bg-brand px-5 py-3 font-black text-white"
         >
           Back to dashboard
         </Link>
