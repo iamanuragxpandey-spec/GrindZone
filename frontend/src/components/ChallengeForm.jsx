@@ -29,6 +29,13 @@ function validate(form, file) {
   if (form.description.trim().length < 10) {
     errors.description = "Description must be at least 10 characters";
   }
+  if (form.correct_answer.trim().length < 1) errors.correct_answer = "Enter the correct answer";
+  const optionLines = form.options.split("\n").map((line) => line.trim()).filter(Boolean);
+  if (optionLines.length === 1 || optionLines.length > 6) errors.options = "Use 2 to 6 options, one per line, or leave it empty";
+  const answerText = form.correct_answer.trim().toLowerCase();
+  if (optionLines.length >= 2 && !optionLines.some((line) => line.toLowerCase() === answerText)) {
+    errors.options = "The correct answer must be one of the options";
+  }
   if (!wholeNumberInRange(form.xp_reward)) errors.xp_reward = "Whole number from 0 to 1000";
   if (!wholeNumberInRange(form.coin_reward)) errors.coin_reward = "Whole number from 0 to 1000";
   if (file) {
@@ -51,6 +58,8 @@ export default function ChallengeForm({ challenge, onSaved, onCancel }) {
     xp_reward: String(challenge?.xp_reward ?? 10),
     coin_reward: String(challenge?.coin_reward ?? 5),
     available_on: challenge?.available_on ?? "",
+    correct_answer: challenge?.correct_answer ?? "",
+    options: (challenge?.options ?? []).join("\n"),
   });
   const [file, setFile] = useState(null);
   const [removeAttachment, setRemoveAttachment] = useState(false);
@@ -77,6 +86,8 @@ export default function ChallengeForm({ challenge, onSaved, onCancel }) {
     data.append("difficulty", form.difficulty);
     data.append("xp_reward", form.xp_reward);
     data.append("coin_reward", form.coin_reward);
+    data.append("correct_answer", form.correct_answer.trim());
+    data.append("options", form.options);
     if (form.available_on) data.append("available_on", form.available_on);
     if (file) data.append("attachment", file);
     if (removeAttachment && !file) data.append("remove_attachment", "true");
@@ -170,6 +181,14 @@ export default function ChallengeForm({ challenge, onSaved, onCancel }) {
           />
         </Field>
       </div>
+
+      <Field label="Correct answer" error={errors.correct_answer}>
+        <input name="correct_answer" value={form.correct_answer} onChange={change} placeholder="What a student must type or pick" className={inputClass} />
+      </Field>
+
+      <Field label="Options for multiple choice (optional, one per line)" error={errors.options}>
+        <textarea name="options" rows={3} value={form.options} onChange={change} placeholder={"Mars\nEarth\nVenus"} className={inputClass} />
+      </Field>
 
       <Field label="Image or PDF (optional, up to 5 MB)" error={errors.attachment}>
         <input
