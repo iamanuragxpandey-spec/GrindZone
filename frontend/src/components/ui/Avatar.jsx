@@ -1,4 +1,4 @@
-import { uploadUrl } from "../utils/urls.js";
+import { uploadUrl } from "../../utils/urls.js";
 
 export default function Avatar({ user, size = 40, className = "" }) {
   const src = uploadUrl(user?.avatar_path);
@@ -27,7 +27,7 @@ export default function Avatar({ user, size = 40, className = "" }) {
     <span
       style={style}
       aria-label={`${name}, no profile picture`}
-      className={`grid shrink-0 place-items-center rounded-full bg-brand font-black text-white ${className}`}
+      className={`grid shrink-0 place-items-center rounded-full bg-brand2 font-black text-white ${className}`}
     >
       {initials}
     </span>

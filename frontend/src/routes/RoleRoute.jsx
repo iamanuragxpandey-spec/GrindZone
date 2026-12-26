@@ -1,4 +1,4 @@
-import Forbidden from "../pages/Forbidden.jsx";
+import Forbidden from "../pages/app/Forbidden.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 
 export default function RoleRoute({ roles, children }) {

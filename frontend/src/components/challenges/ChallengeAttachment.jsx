@@ -1,4 +1,4 @@
-import { uploadUrl } from "../utils/urls.js";
+import { uploadUrl } from "../../utils/urls.js";
 
 // Shows a challenge's file: an image inline, or a link for a PDF.
 export default function ChallengeAttachment({ path, title }) {

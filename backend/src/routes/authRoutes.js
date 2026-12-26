@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { register, login, logout, me } from "../controllers/AuthController.js";
+import { register, login, logout, me } from "../controllers/authControllers.js";
 import { protect, authorize } from "../middleware/authMiddleware.js";
 import { uploadAvatar } from "../middleware/upload.js";
 import { checkFileSignature } from "../middleware/checkFileSignature.js";

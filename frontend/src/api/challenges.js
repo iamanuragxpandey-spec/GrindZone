@@ -10,5 +10,6 @@ export const updateChallenge = (id, formData) =>
 
 export const deleteChallenge = (id) => api(`/challenges/${id}`, { method: "DELETE" });
 
-export const completeChallenge = (id) =>
-  api(`/challenges/${id}/complete`, { method: "POST" });
+// The server checks the answer. Only a correct one pays XP and coins.
+export const submitAnswer = (id, answer) =>
+  api(`/challenges/${id}/answer`, { method: "POST", body: { answer } });

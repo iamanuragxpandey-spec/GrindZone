@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import AppHeader from "../components/AppHeader.jsx";
-import ChallengeForm from "../components/ChallengeForm.jsx";
-import ChallengeAttachment from "../components/ChallengeAttachment.jsx";
-import { getChallenges, deleteChallenge } from "../api/challenges.js";
+import AppHeader from "../../components/layout/AppHeader.jsx";
+import ChallengeForm from "../../components/challenges/ChallengeForm.jsx";
+import ChallengeAttachment from "../../components/challenges/ChallengeAttachment.jsx";
+import { getChallenges, deleteChallenge } from "../../api/challenges.js";
 
 export default function AdminChallenges() {
   const [challenges, setChallenges] = useState([]);
@@ -60,7 +60,7 @@ export default function AdminChallenges() {
         </Link>
       </AppHeader>
 
-      <main className="mx-auto max-w-5xl px-6 py-10">
+      <main className="mx-auto w-full max-w-[1600px] px-5 py-10 sm:px-8 lg:px-12">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-xs font-black tracking-[0.15em] text-neon">ADMIN ONLY</p>
@@ -69,7 +69,7 @@ export default function AdminChallenges() {
           {editing === null && (
             <button
               onClick={() => openForm("new")}
-              className="rounded-xl bg-linear-to-br from-brand to-brand2 px-5 py-3 font-black text-white"
+              className="rounded-xl bg-brand px-5 py-3 font-black text-white"
             >
               New challenge
             </button>
@@ -105,7 +105,7 @@ export default function AdminChallenges() {
           </p>
         )}
 
-        <section className="mt-8 grid gap-4 md:grid-cols-2">
+        <section className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {challenges.map((challenge) => (
             <article
               key={challenge.id}
@@ -122,6 +122,14 @@ export default function AdminChallenges() {
               <p className="mt-2 whitespace-pre-line text-sm text-muted">{challenge.description}</p>
               <ChallengeAttachment path={challenge.attachment_path} title={challenge.title} />
 
+              <p className="mt-4 text-sm text-muted">
+                Answer:{" "}
+                {challenge.correct_answer ? (
+                  <span className="font-bold text-good">{challenge.correct_answer}</span>
+                ) : (
+                  <span className="font-bold text-danger">not set, edit this challenge</span>
+                )}
+              </p>
               <p className="mt-4 text-sm font-bold text-gold">
                 +{challenge.xp_reward} XP · +{challenge.coin_reward} coins
               </p>

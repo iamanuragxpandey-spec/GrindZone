@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { getUsers } from "../api/users.js";
+import { getUsers } from "../../api/users.js";
 
 function formatDate(value) {
   return new Date(value).toLocaleDateString(undefined, {
@@ -43,7 +43,7 @@ export default function AdminUsers() {
         </Link>
       </header>
 
-      <main className="mx-auto max-w-5xl px-6 py-10">
+      <main className="mx-auto w-full max-w-[1600px] px-5 py-10 sm:px-8 lg:px-12">
         <p className="text-xs font-black tracking-[0.15em] text-neon">ADMIN ONLY</p>
         <h1 className="mt-1 text-3xl font-black sm:text-4xl">All users</h1>
         <p className="mt-1 text-muted">{users.length} registered accounts</p>

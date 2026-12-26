@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../context/AuthContext.jsx";
-import { api } from "../api/api.js";
-import Avatar from "../components/Avatar.jsx";
-import AvatarPicker from "../components/AvatarPicker.jsx";
-import { validateAvatarFile } from "../utils/validators.js";
+import { useAuth } from "../../context/AuthContext.jsx";
+import { api } from "../../api/api.js";
+import Avatar from "../../components/ui/Avatar.jsx";
+import AvatarPicker from "../../components/ui/AvatarPicker.jsx";
+import { validateAvatarFile } from "../../utils/validators.js";
 
 export default function Profile() {
   const { user, updateUser } = useAuth();
@@ -100,7 +100,7 @@ export default function Profile() {
             <button
               onClick={handleSave}
               disabled={!file || busy}
-              className="rounded-xl bg-linear-to-br from-brand to-brand2 px-5 py-3 font-black text-white disabled:opacity-50"
+              className="rounded-xl bg-brand px-5 py-3 font-black text-white disabled:opacity-50"
             >
               {busy ? "Saving..." : "Save picture"}
             </button>

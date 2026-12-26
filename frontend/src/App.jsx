@@ -1,16 +1,16 @@
 import { Routes, Route } from "react-router-dom";
-import ScrollToTop from "./components/ScrollToTop.jsx";
+import ScrollToTop from "./components/layout/ScrollToTop.jsx";
 import ProtectedRoute from "./routes/ProtectedRoute.jsx";
-import Landing from "./pages/Landing.jsx";
-import Login from "./pages/Login.jsx";
-import Register from "./pages/Register.jsx";
-import Terms from "./pages/Terms.jsx";
-import Dashboard from "./pages/Dashboard.jsx";
-import Goals from "./pages/Goals.jsx";
-import AdminUsers from "./pages/AdminUsers.jsx";
-import Profile from "./pages/Profile.jsx";
-import Challenges from "./pages/Challenges.jsx";
-import AdminChallenges from "./pages/AdminChallenges.jsx";
+import Landing from "./pages/public/Landing.jsx";
+import Login from "./pages/public/Login.jsx";
+import Register from "./pages/public/Register.jsx";
+import Terms from "./pages/public/Terms.jsx";
+import Dashboard from "./pages/app/Dashboard.jsx";
+import Goals from "./pages/app/Goals.jsx";
+import AdminUsers from "./pages/admin/AdminUsers.jsx";
+import Profile from "./pages/app/Profile.jsx";
+import Challenges from "./pages/app/Challenges.jsx";
+import AdminChallenges from "./pages/admin/AdminChallenges.jsx";
 import RoleRoute from "./routes/RoleRoute.jsx";
 
 export default function App() {

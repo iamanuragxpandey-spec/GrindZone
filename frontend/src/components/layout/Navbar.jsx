@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import { useAuth } from "../context/AuthContext.jsx";
-import Avatar from "./Avatar.jsx";
+import { useAuth } from "../../context/AuthContext.jsx";
+import Avatar from "../ui/Avatar.jsx";
 
 export default function Navbar() {
   const { user } = useAuth();
@@ -16,7 +16,7 @@ export default function Navbar() {
         {user ? (
           <Link
             to="/dashboard"
-            className="rounded-lg bg-linear-to-br from-brand to-brand2 px-3 py-1.5 text-white sm:rounded-xl sm:px-4 sm:py-2"
+            className="rounded-lg bg-brand px-3 py-1.5 text-white sm:rounded-xl sm:px-4 sm:py-2"
           >
             Dashboard
           </Link>
@@ -25,7 +25,7 @@ export default function Navbar() {
             <Link to="/login" className="hover:text-white">Login</Link>
             <Link
               to="/register"
-              className="rounded-lg bg-linear-to-br from-brand to-brand2 px-3 py-1.5 text-white sm:rounded-xl sm:px-4 sm:py-2"
+              className="rounded-lg bg-brand px-3 py-1.5 text-white sm:rounded-xl sm:px-4 sm:py-2"
             >
               Sign up
             </Link>

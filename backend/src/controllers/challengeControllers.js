@@ -1,11 +1,17 @@
 import { AppError } from "../utils/AppError.js";
 import { removeUpload } from "../utils/files.js";
 import { validateChallenge } from "../utils/challengeValidator.js";
+import { answersMatch } from "../utils/answers.js";
 import {
+  MAX_WRONG_ATTEMPTS,
   listForStudent,
   listForAdmin,
   findChallenge,
   findAvailableChallenge,
+  findForAnswer,
+  isCompleted,
+  getWrongCount,
+  addWrongAttempt,
   insertChallenge,
   saveChallenge,
   deleteChallengeById,
@@ -90,19 +96,53 @@ export async function deleteChallenge(req, res) {
   res.json({ message: "Challenge deleted" });
 }
 
-export async function completeChallenge(req, res) {
+// A student sends an answer. Only a correct one pays XP and coins.
+export async function submitAnswer(req, res) {
   const id = parseId(req);
-  const challenge = await findAvailableChallenge(id);
+  const given = String(req.body?.answer ?? "").trim();
+  if (!given) {
+    throw new AppError("Type your answer first", 400);
+  }
+  if (given.length > 200) {
+    throw new AppError("Answer is too long", 400);
+  }
+
+  const challenge = await findForAnswer(id);
   if (!challenge) {
     throw new AppError("Challenge not found", 404);
   }
-  const user = await completeChallengeFor(challenge, req.user.id);
-  if (!user) {
+  if (!challenge.correct_answer) {
+    throw new AppError("This challenge has no answer set yet", 400);
+  }
+  if (await isCompleted(id, req.user.id)) {
     throw new AppError("You already completed this challenge", 409);
   }
+  const wrongSoFar = await getWrongCount(id, req.user.id);
+  if (wrongSoFar >= MAX_WRONG_ATTEMPTS) {
+    throw new AppError("No attempts left for this challenge", 403);
+  }
+
+  if (answersMatch(given, challenge.correct_answer)) {
+    const user = await completeChallengeFor(challenge, req.user.id);
+    if (!user) {
+      throw new AppError("You already completed this challenge", 409);
+    }
+    return res.json({
+      correct: true,
+      message: "Correct answer",
+      reward: { xp: challenge.xp_reward, coins: challenge.coin_reward },
+      user,
+    });
+  }
+
+  const wrongNow = await addWrongAttempt(id, req.user.id);
+  const attemptsLeft = Math.max(MAX_WRONG_ATTEMPTS - wrongNow, 0);
   res.json({
-    message: "Challenge completed",
-    reward: { xp: challenge.xp_reward, coins: challenge.coin_reward },
-    user,
+    correct: false,
+    message:
+      attemptsLeft > 0
+        ? `Not quite. ${attemptsLeft} wrong ${attemptsLeft === 1 ? "try" : "tries"} left.`
+        : "Not quite. No attempts left for this challenge.",
+    attempts_left: attemptsLeft,
   });
 }

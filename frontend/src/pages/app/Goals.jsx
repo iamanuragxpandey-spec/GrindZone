@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../context/AuthContext.jsx";
-import { getGoals, createGoal, updateGoal, deleteGoal } from "../api/goals.js";
-import GoalForm from "../components/GoalForm.jsx";
-import GoalCard from "../components/GoalCard.jsx";
+import { useAuth } from "../../context/AuthContext.jsx";
+import { getGoals, createGoal, updateGoal, deleteGoal } from "../../api/goals.js";
+import GoalForm from "../../components/goals/GoalForm.jsx";
+import GoalCard from "../../components/goals/GoalCard.jsx";
 
 export default function Goals() {
   const { user } = useAuth();
@@ -84,7 +84,7 @@ export default function Goals() {
         </Link>
       </header>
 
-      <main className="mx-auto max-w-5xl px-6 py-10">
+      <main className="mx-auto w-full max-w-[1600px] px-5 py-10 sm:px-8 lg:px-12">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-black tracking-[0.15em] text-neon">
@@ -97,7 +97,7 @@ export default function Goals() {
           </div>
           {!isAdmin && <button
             onClick={() => openForm()}
-            className="rounded-xl bg-linear-to-br from-brand to-brand2 px-5 py-3 font-black text-white"
+            className="rounded-xl bg-brand px-5 py-3 font-black text-white"
           >
             Add goal
           </button>}
@@ -126,7 +126,7 @@ export default function Goals() {
           {!loading && goals.length === 0 && (
             <p className="text-muted">{isAdmin ? "No student goals yet." : "No goals yet. Click the Add goal button to create your first one."}</p>
           )}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {goals.map((goal) => (
               <GoalCard
                 key={goal.id}

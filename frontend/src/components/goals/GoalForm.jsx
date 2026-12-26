@@ -1,6 +1,6 @@
 import { useState } from "react";
-import FormField from "./FormField.jsx";
-import { validateGoal } from "../utils/validators.js";
+import FormField from "../ui/FormField.jsx";
+import { validateGoal } from "../../utils/validators.js";
 
 const EMPTY = {
   title: "",
@@ -91,7 +91,7 @@ export default function GoalForm({ initial, onSubmit, onCancel }) {
         <button
           type="submit"
           disabled={submitting}
-          className="rounded-xl bg-linear-to-br from-brand to-brand2 px-5 py-3 font-black text-white disabled:opacity-60"
+          className="rounded-xl bg-brand px-5 py-3 font-black text-white disabled:opacity-60"
         >
           {submitting ? "Saving..." : initial ? "Save changes" : "Add goal"}
         </button>
