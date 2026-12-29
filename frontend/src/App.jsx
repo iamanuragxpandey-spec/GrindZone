@@ -12,6 +12,7 @@ import Profile from "./pages/app/Profile.jsx";
 import Challenges from "./pages/app/Challenges.jsx";
 import AdminChallenges from "./pages/admin/AdminChallenges.jsx";
 import RoleRoute from "./routes/RoleRoute.jsx";
+import Banned from "./pages/app/Banned.jsx";
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/terms" element={<Terms />} />
+        <Route path="/banned" element={<Banned />} />
         <Route
           path="/dashboard"
           element={
