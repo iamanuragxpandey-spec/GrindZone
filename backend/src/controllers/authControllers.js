@@ -61,6 +61,8 @@ export async function login(req, res) {
       email: user.email,
       role: user.role,
       avatar_path: user.avatar_path,
+      is_banned: user.is_banned,
+      ban_reason: user.ban_reason,
     },
   });
 }
