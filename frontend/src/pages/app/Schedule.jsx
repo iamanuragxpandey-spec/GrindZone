@@ -9,12 +9,13 @@ import {
 } from "../../api/schedules.js";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const MINUTES = [30, 45, 60, 90, 120];
+const DURATIONS = [14, 30, 45, 60, 90];
+const LEVELS = ["Beginner", "Intermediate", "Advanced"];
 
-const TYPE_STYLE = {
-  study: "border-brand",
-  revision: "border-gold",
-  break: "border-line text-muted",
-};
+const INPUT =
+  "w-full rounded-xl border border-line bg-[#090d16] px-3 py-3 text-sm text-white outline-none focus:border-brand";
+const LABEL = "mb-2 block text-xs font-bold text-muted";
 
 function formatDate(value) {
   return new Date(value).toLocaleDateString(undefined, {
@@ -24,52 +25,38 @@ function formatDate(value) {
   });
 }
 
-function PlanView({ plan }) {
+function PlanView({ plan, showTitle = true }) {
+  if (!plan?.weeks) {
+    return <p className="text-sm text-muted">This plan was saved in an older format. Delete it and make a new one.</p>;
+  }
   return (
     <div>
-      {plan.summary && <p className="text-sm text-muted">{plan.summary}</p>}
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {plan.days.map((d) => (
-          <div key={d.day} className="rounded-2xl border border-line bg-panel2 p-4">
-            <h3 className="font-black">{d.day}</h3>
-            <ul className="mt-3 space-y-2">
-              {d.sessions.map((s, i) => (
-                <li
-                  key={i}
-                  className={`rounded-xl border-l-4 bg-panel px-3 py-2 text-sm ${TYPE_STYLE[s.type]}`}
-                >
-                  <p className="text-xs font-bold text-muted">
-                    {s.start} - {s.end}
-                  </p>
-                  <p className="font-bold">{s.type === "break" ? "Break" : s.subject}</p>
-                  {s.task && s.type !== "break" && <p className="text-muted">{s.task}</p>}
-                </li>
-              ))}
-            </ul>
+      {showTitle && <h2 className="text-3xl font-black">{plan.title}</h2>}
+      {plan.summary && (
+        <p className="mt-4 border-l-4 border-neon pl-3 text-sm">{plan.summary}</p>
+      )}
+      <div className="mt-5 space-y-3">
+        {plan.weeks.map((week, i) => (
+          <div key={i} className="rounded-xl border border-line bg-[#090d16] px-4 py-3">
+            <p className="font-black">{week.title}</p>
+            <p className="mt-1 text-xs text-muted">{week.topics.join(" \u00B7 ")}</p>
           </div>
         ))}
       </div>
-      {plan.tips?.length > 0 && (
-        <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-muted">
-          {plan.tips.map((tip, i) => (
-            <li key={i}>{tip}</li>
-          ))}
-        </ul>
-      )}
     </div>
   );
 }
 
 export default function Schedule() {
-  const [subjects, setSubjects] = useState([]);
-  const [subjectInput, setSubjectInput] = useState("");
-  const [days, setDays] = useState(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]);
-  const [hours, setHours] = useState(2);
-  const [startTime, setStartTime] = useState("18:00");
-  const [notes, setNotes] = useState("");
+  const [goal, setGoal] = useState("");
+  const [details, setDetails] = useState("");
+  const [dailyMinutes, setDailyMinutes] = useState(60);
+  const [durationDays, setDurationDays] = useState(45);
+  const [level, setLevel] = useState("Beginner");
+  const [days, setDays] = useState(DAYS.slice(0, 6));
 
   const [plan, setPlan] = useState(null);
-  const [title, setTitle] = useState("My weekly plan");
+  const [accepted, setAccepted] = useState(false);
   const [saved, setSaved] = useState([]);
   const [openId, setOpenId] = useState(null);
 
@@ -84,52 +71,35 @@ export default function Schedule() {
       .catch((err) => setError(err.message));
   }, []);
 
-  function addSubject() {
-    const name = subjectInput.trim();
-    if (!name) return;
-    if (name.length > 40) {
-      setError("A subject name must be 40 characters or less.");
-      return;
-    }
-    if (subjects.length >= 8) {
-      setError("You can add up to 8 subjects.");
-      return;
-    }
-    if (!subjects.some((s) => s.toLowerCase() === name.toLowerCase())) {
-      setSubjects([...subjects, name]);
-    }
-    setSubjectInput("");
-    setError("");
-  }
-
   function toggleDay(day) {
     setDays((current) =>
       current.includes(day) ? current.filter((d) => d !== day) : [...current, day],
     );
   }
 
-  async function handleGenerate(e) {
-    e.preventDefault();
+  async function runGenerate() {
     setError("");
     setInfo("");
-    if (subjects.length === 0) {
-      setError("Add at least one subject.");
+    if (goal.trim().length < 2) {
+      setError("Type what you want to learn first.");
       return;
     }
     if (days.length === 0) {
-      setError("Pick at least one study day.");
+      setError("Pick at least one available day.");
       return;
     }
     setGenerating(true);
     try {
       const data = await generateSchedule({
-        subjects,
+        goal,
+        details,
+        daily_minutes: Number(dailyMinutes),
+        duration_days: Number(durationDays),
+        level,
         days,
-        hours_per_day: Number(hours),
-        start_time: startTime,
-        notes,
       });
       setPlan(data.plan);
+      setAccepted(false);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -137,14 +107,20 @@ export default function Schedule() {
     }
   }
 
-  async function handleSave() {
+  function handleSubmit(e) {
+    e.preventDefault();
+    runGenerate();
+  }
+
+  async function handleAccept() {
     setError("");
     setInfo("");
     setSaving(true);
     try {
-      const data = await saveSchedule(title.trim() || "My weekly plan", plan);
+      const data = await saveSchedule(plan.title, plan);
       setSaved((list) => [data.schedule, ...list]);
-      setInfo("Saved. You can find it in your saved schedules below.");
+      setAccepted(true);
+      setInfo("Plan accepted and saved. You can find it under Saved plans.");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -172,10 +148,10 @@ export default function Schedule() {
       </AppHeader>
 
       <main className="mx-auto w-full max-w-[1600px] px-5 py-10 sm:px-8 lg:px-12">
-        <p className="text-xs font-black tracking-[0.15em] text-neon">AI PLANNER</p>
-        <h1 className="mt-1 text-3xl font-black sm:text-4xl">Study schedule maker</h1>
-        <p className="mt-1 text-muted">
-          Tell it what you study and when you are free. The AI builds a week for you.
+        <p className="text-xs font-black tracking-[0.15em] text-neon">PERSONALIZED LEARNING</p>
+        <h1 className="mt-2 text-3xl font-black sm:text-4xl">Create your learning plan</h1>
+        <p className="mt-1 text-sm text-muted">
+          Tell GrindZone what you want to learn. AI builds the schedule.
         </p>
 
         {error && (
@@ -184,62 +160,80 @@ export default function Schedule() {
           </p>
         )}
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-[380px_1fr]">
+        <div className="mt-6 grid gap-6 lg:grid-cols-2">
           <form
-            onSubmit={handleGenerate}
-            className="h-fit rounded-[22px] border border-line bg-panel p-5"
+            onSubmit={handleSubmit}
+            className="h-fit rounded-[22px] border border-line bg-panel p-6"
           >
-            <label className="text-xs font-black uppercase tracking-wider text-muted">Subjects</label>
-            <div className="mt-2 flex gap-2">
-              <input
-                value={subjectInput}
-                onChange={(e) => setSubjectInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    addSubject();
-                  }
-                }}
-                placeholder="e.g. Math"
-                className="min-w-0 flex-1 rounded-xl border border-line bg-panel2 px-3 py-2 text-white outline-none focus:border-brand"
-              />
-              <button
-                type="button"
-                onClick={addSubject}
-                className="rounded-xl border border-line px-4 py-2 text-sm font-bold text-muted hover:text-white"
-              >
-                Add
-              </button>
-            </div>
-            {subjects.length > 0 && (
-              <div className="mt-3 flex flex-wrap gap-2">
-                {subjects.map((s) => (
-                  <span
-                    key={s}
-                    className="flex items-center gap-2 rounded-full border border-line bg-panel2 px-3 py-1 text-sm"
-                  >
-                    {s}
-                    <button
-                      type="button"
-                      aria-label={`Remove ${s}`}
-                      onClick={() => setSubjects(subjects.filter((x) => x !== s))}
-                      className="text-muted hover:text-danger"
-                    >
-                      x
-                    </button>
-                  </span>
-                ))}
-              </div>
-            )}
+            <label className={LABEL}>Learning goal</label>
+            <input
+              value={goal}
+              onChange={(e) => setGoal(e.target.value)}
+              maxLength={80}
+              placeholder="e.g. React.js"
+              className={INPUT}
+            />
 
-            <p className="mt-5 text-xs font-black uppercase tracking-wider text-muted">Study days</p>
-            <div className="mt-2 flex flex-wrap gap-2">
+            <label className={`${LABEL} mt-5`}>Your goal</label>
+            <textarea
+              value={details}
+              onChange={(e) => setDetails(e.target.value)}
+              rows={3}
+              maxLength={300}
+              placeholder="e.g. Build complete React projects"
+              className={INPUT}
+            />
+
+            <div className="mt-5 grid grid-cols-2 gap-4">
+              <div>
+                <label className={LABEL}>Daily time</label>
+                <select
+                  value={dailyMinutes}
+                  onChange={(e) => setDailyMinutes(e.target.value)}
+                  className={INPUT}
+                >
+                  {MINUTES.map((m) => (
+                    <option key={m} value={m}>
+                      {m} minutes
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className={LABEL}>Plan duration</label>
+                <select
+                  value={durationDays}
+                  onChange={(e) => setDurationDays(e.target.value)}
+                  className={INPUT}
+                >
+                  {DURATIONS.map((d) => (
+                    <option key={d} value={d}>
+                      {d} days
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="mt-5">
+              <label className={LABEL}>Current level</label>
+              <select value={level} onChange={(e) => setLevel(e.target.value)} className={INPUT}>
+                {LEVELS.map((l) => (
+                  <option key={l} value={l}>
+                    {l}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <p className={`${LABEL} mt-5`}>Available days</p>
+            <div className="flex flex-wrap gap-2">
               {DAYS.map((day) => (
                 <button
                   key={day}
                   type="button"
                   onClick={() => toggleDay(day)}
-                  className={`rounded-lg border px-3 py-1 text-sm font-bold ${
+                  className={`rounded-lg border px-3 py-2 text-sm font-bold ${
                     days.includes(day)
                       ? "border-brand bg-brand text-white"
                       : "border-line text-muted hover:text-white"
@@ -250,89 +244,57 @@ export default function Schedule() {
               ))}
             </div>
 
-            <div className="mt-5 grid grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs font-black uppercase tracking-wider text-muted">
-                  Hours per day
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  max="10"
-                  step="0.5"
-                  value={hours}
-                  onChange={(e) => setHours(e.target.value)}
-                  className="mt-2 w-full rounded-xl border border-line bg-panel2 px-3 py-2 text-white outline-none focus:border-brand"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-black uppercase tracking-wider text-muted">
-                  Start time
-                </label>
-                <input
-                  type="time"
-                  value={startTime}
-                  onChange={(e) => setStartTime(e.target.value)}
-                  className="mt-2 w-full rounded-xl border border-line bg-panel2 px-3 py-2 text-white outline-none focus:border-brand"
-                />
-              </div>
-            </div>
-
-            <label className="mt-5 block text-xs font-black uppercase tracking-wider text-muted">
-              Notes (optional)
-            </label>
-            <textarea
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              rows={3}
-              maxLength={300}
-              placeholder="Exam dates, weak topics..."
-              className="mt-2 w-full rounded-xl border border-line bg-panel2 px-3 py-2 text-white outline-none focus:border-brand"
-            />
-
             <button
               type="submit"
               disabled={generating}
-              className="mt-5 w-full rounded-xl bg-brand px-4 py-3 font-black text-white disabled:opacity-60"
+              className="mt-6 w-full rounded-xl bg-brand px-4 py-3 text-sm font-black text-white disabled:opacity-60"
             >
-              {generating ? "Building your week..." : "Generate schedule"}
+              {generating ? "Building your plan..." : "Generate My Schedule"}
             </button>
           </form>
 
-          <section className="rounded-[22px] border border-line bg-panel p-5">
-            {!plan && !generating && (
-              <p className="text-muted">Your schedule will show up here.</p>
+          <section className="rounded-[22px] border border-line bg-panel p-6">
+            <p className="text-xs font-black tracking-[0.15em] text-neon">GENERATED PREVIEW</p>
+
+            {generating && (
+              <p className="mt-4 text-muted">
+                The AI is planning your roadmap. This can take up to 20 seconds.
+              </p>
             )}
-            {generating && <p className="text-muted">The AI is planning your week. This can take up to 20 seconds.</p>}
+            {!plan && !generating && (
+              <p className="mt-4 text-muted">Your roadmap will show up here.</p>
+            )}
+
             {plan && !generating && (
-              <>
+              <div className="mt-3">
                 <PlanView plan={plan} />
-                <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-line pt-5">
-                  <input
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    maxLength={80}
-                    className="min-w-0 flex-1 rounded-xl border border-line bg-panel2 px-3 py-2 text-white outline-none focus:border-brand"
-                  />
+                <div className="mt-6 flex flex-wrap gap-3">
                   <button
                     type="button"
-                    onClick={handleSave}
-                    disabled={saving}
-                    className="rounded-xl bg-good px-5 py-2 text-sm font-black text-black disabled:opacity-60"
+                    onClick={handleAccept}
+                    disabled={saving || accepted}
+                    className="rounded-xl bg-good px-6 py-3 text-sm font-black text-black disabled:opacity-60"
                   >
-                    {saving ? "Saving..." : "Save schedule"}
+                    {accepted ? "Accepted" : saving ? "Saving..." : "Accept Plan"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={runGenerate}
+                    className="rounded-xl border border-line bg-panel2 px-6 py-3 text-sm font-black hover:border-brand"
+                  >
+                    Regenerate
                   </button>
                 </div>
                 {info && <p className="mt-3 text-sm font-bold text-good">{info}</p>}
-              </>
+              </div>
             )}
           </section>
         </div>
 
         {saved.length > 0 && (
           <section className="mt-10">
-            <h2 className="text-2xl font-black">Saved schedules</h2>
-            <div className="mt-4 space-y-3">
+            <h2 className="text-2xl font-black">Saved plans</h2>
+            <div className="mt-4 grid gap-3 lg:grid-cols-2">
               {saved.map((item) => (
                 <article key={item.id} className="rounded-[22px] border border-line bg-panel p-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
@@ -359,7 +321,7 @@ export default function Schedule() {
                   </div>
                   {openId === item.id && (
                     <div className="mt-4">
-                      <PlanView plan={item.plan} />
+                      <PlanView plan={item.plan} showTitle={false} />
                     </div>
                   )}
                 </article>

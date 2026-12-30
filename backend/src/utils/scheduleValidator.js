@@ -7,70 +7,65 @@ export const DAYS = [
   "Saturday",
   "Sunday",
 ];
-const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
-const TYPES = ["study", "revision", "break"];
+const LEVELS = ["Beginner", "Intermediate", "Advanced"];
 
 export function validateScheduleInput(body) {
-  const subjects = Array.isArray(body?.subjects)
-    ? body.subjects.map((s) => String(s).trim()).filter(Boolean)
-    : [];
-  if (subjects.length < 1 || subjects.length > 8) {
-    return { error: "Add 1 to 8 subjects" };
+  const goal = String(body?.goal ?? "").trim();
+  if (goal.length < 2 || goal.length > 80) {
+    return { error: "Learning goal must be 2 to 80 characters" };
   }
-  if (subjects.some((s) => s.length > 40)) {
-    return { error: "Each subject must be 40 characters or less" };
+  const details = String(body?.details ?? "").trim();
+  if (details.length > 300) {
+    return { error: "Your goal must be 300 characters or less" };
+  }
+  const dailyMinutes = Number(body?.daily_minutes);
+  if (!Number.isInteger(dailyMinutes) || dailyMinutes < 15 || dailyMinutes > 240) {
+    return { error: "Daily time must be between 15 and 240 minutes" };
+  }
+  const durationDays = Number(body?.duration_days);
+  if (!Number.isInteger(durationDays) || durationDays < 7 || durationDays > 90) {
+    return { error: "Plan duration must be between 7 and 90 days" };
+  }
+  if (!LEVELS.includes(body?.level)) {
+    return { error: "Pick your current level" };
   }
   const days = Array.isArray(body?.days) ? DAYS.filter((d) => body.days.includes(d)) : [];
   if (days.length < 1) {
-    return { error: "Pick at least one study day" };
+    return { error: "Pick at least one available day" };
   }
-  const hours = Number(body?.hours_per_day);
-  if (!Number.isFinite(hours) || hours < 1 || hours > 10) {
-    return { error: "Study hours per day must be between 1 and 10" };
-  }
-  const startTime = String(body?.start_time ?? "18:00");
-  if (!TIME.test(startTime)) {
-    return { error: "Start time must look like 18:00" };
-  }
-  const notes = String(body?.notes ?? "").trim();
-  if (notes.length > 300) {
-    return { error: "Notes must be 300 characters or less" };
-  }
-  return { value: { subjects, days, hours_per_day: hours, start_time: startTime, notes } };
+  return {
+    value: {
+      goal,
+      details,
+      daily_minutes: dailyMinutes,
+      duration_days: durationDays,
+      level: body.level,
+      days,
+      weeks: Math.ceil(durationDays / 7),
+    },
+  };
 }
 
 const text = (value, max) => String(value ?? "").trim().slice(0, max);
 
 // Never trust the AI's answer: keep only the fields and values we expect.
-export function cleanPlan(raw, allowedDays = DAYS) {
-  if (!raw || !Array.isArray(raw.days)) return null;
+export function cleanPlan(raw, maxWeeks = 13) {
+  if (!raw || !Array.isArray(raw.weeks)) return null;
 
-  const days = [];
-  for (const entry of raw.days.slice(0, 7)) {
-    const day = DAYS.find(
-      (name) => name.toLowerCase() === String(entry?.day ?? "").trim().toLowerCase(),
-    );
-    if (!day || !allowedDays.includes(day) || !Array.isArray(entry.sessions)) continue;
-    if (days.some((d) => d.day === day)) continue;
+  const weeks = raw.weeks
+    .slice(0, maxWeeks)
+    .map((w) => ({
+      title: text(w?.title, 80),
+      topics: Array.isArray(w?.topics)
+        ? w.topics.slice(0, 6).map((t) => text(t, 50)).filter(Boolean)
+        : [],
+    }))
+    .filter((w) => w.title && w.topics.length > 0);
 
-    const sessions = entry.sessions
-      .slice(0, 12)
-      .map((s) => ({
-        start: TIME.test(String(s?.start)) ? s.start : "",
-        end: TIME.test(String(s?.end)) ? s.end : "",
-        subject: text(s?.subject, 60),
-        task: text(s?.task, 160),
-        type: TYPES.includes(s?.type) ? s.type : "study",
-      }))
-      .filter((s) => s.start && s.end && (s.subject || s.type === "break"));
-
-    if (sessions.length) days.push({ day, sessions });
-  }
-  if (days.length === 0) return null;
-
-  days.sort((a, b) => DAYS.indexOf(a.day) - DAYS.indexOf(b.day));
-  const tips = Array.isArray(raw.tips)
-    ? raw.tips.slice(0, 5).map((t) => text(t, 160)).filter(Boolean)
-    : [];
-  return { summary: text(raw.summary, 300), days, tips };
+  if (weeks.length === 0) return null;
+  return {
+    title: text(raw.title, 80) || "Learning roadmap",
+    summary: text(raw.summary, 300),
+    weeks,
+  };
 }

@@ -168,7 +168,7 @@ export default function Dashboard() {
           {isAdmin ? "ADMIN COMMAND CENTER" : "STUDENT COMMAND CENTER"}
         </p>
         <h1 className="mt-2 text-3xl font-bold sm:text-4xl lg:text-[44px]">
-          {greeting()}, {user.name} 👋
+          {greeting()}, {user.name}
         </h1>
 
         <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
