@@ -14,6 +14,7 @@ import AdminChallenges from "./pages/admin/AdminChallenges.jsx";
 import AdminAppeals from "./pages/admin/AdminAppeals.jsx";
 import RoleRoute from "./routes/RoleRoute.jsx";
 import Banned from "./pages/app/Banned.jsx";
+import Schedule from "./pages/app/Schedule.jsx";
 
 export default function App() {
   return (
@@ -25,6 +26,7 @@ export default function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/banned" element={<Banned />} />
+      <Route path="/schedule" element={<ProtectedRoute><RoleRoute roles={["student"]}><Schedule /></RoleRoute></ProtectedRoute>} />
         <Route
           path="/dashboard"
           element={
