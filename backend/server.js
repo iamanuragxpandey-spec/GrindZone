@@ -15,6 +15,7 @@ import { UPLOAD_ROOT } from "./src/config/paths.js";
 import profileRoutes from "./src/routes/profileRoutes.js";
 import challengeRoutes from "./src/routes/challengeRoutes.js";
 import appealRoutes from "./src/routes/appealRoutes.js";
+import scheduleRoutes from "./src/routes/scheduleRoutes.js";
 import cors from "cors";
 
 
@@ -52,6 +53,7 @@ app.use("/api/users",userRoutes);
 app.use("/api/profile",profileRoutes);
 app.use("/api/challenges", challengeRoutes);
 app.use("/api/appeals", appealRoutes);
+app.use("/api/schedules", scheduleRoutes);
 app.use("/uploads/challenges", express.static(path.join(UPLOAD_ROOT, "challenges"), { maxAge: "7d" }));
 app.use("/uploads/avatars", express.static(path.join(UPLOAD_ROOT, "avatars"), { maxAge: "7d" }));
 

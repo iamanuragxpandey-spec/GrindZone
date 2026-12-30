@@ -3,6 +3,7 @@ import { createUsersTable, addAvatarColumn, addRewardColumns, addBanColumns } fr
 import { createGoalsTable } from "../models/goalModels.js";
 import { createChallengesTables } from "../models/challengeModels.js";
 import { createAppealsTable } from "../models/appealModels.js";
+import { createSchedulesTable } from "../models/scheduleModels.js";
 
 export async function initDb() {
   await ensureDatabase();
@@ -14,4 +15,5 @@ export async function initDb() {
   await createChallengesTables();
   await addBanColumns();
   await createAppealsTable();
+  await createSchedulesTable();
 }
