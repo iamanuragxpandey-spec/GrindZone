@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import AppHeader from "../../components/layout/AppHeader.jsx";
+import GoalsSection from "../../components/goals/GoalsSection.jsx";
 import {
   generateSchedule,
   saveSchedule,
@@ -289,6 +290,10 @@ export default function Schedule() {
               </div>
             )}
           </section>
+        </div>
+
+        <div className="mt-12 border-t border-line pt-10">
+          <GoalsSection />
         </div>
 
         {saved.length > 0 && (

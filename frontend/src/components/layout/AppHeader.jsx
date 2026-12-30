@@ -3,9 +3,9 @@ import { useAuth } from "../../context/AuthContext.jsx";
 
 const STUDENT_LINKS = [
   { to: "/dashboard", label: "Dashboard" },
-  { to: "/goals", label: "Goals" },
+  { to: "/schedule", label: "Plan & goals" },
   { to: "/challenges", label: "Challenges" },
-  { to: "/schedule", label: "Schedule" },
+  
   { to: "/profile", label: "Profile" },
 ];
 
@@ -13,6 +13,7 @@ const ADMIN_LINKS = [
   { to: "/dashboard", label: "Dashboard" },
   { to: "/admin/users", label: "Users" },
   { to: "/admin/challenges", label: "Challenges" },
+  { to: "/goals", label: "Goals" },
   { to: "/admin/appeals", label: "Appeals" },
   { to: "/profile", label: "Profile" },
 ];
