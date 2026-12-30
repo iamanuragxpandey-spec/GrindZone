@@ -1,37 +1,71 @@
 import { AppError } from "./AppError.js";
 
 const BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models";
+const FALLBACK_MODEL = "gemini-flash-lite-latest";
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// Sends one prompt to Gemini and returns the JSON it answers with.
-export async function askGeminiJson(prompt) {
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) {
-    throw new AppError("AI is not set up yet (missing GEMINI_API_KEY)", 503);
-  }
-  const model = process.env.GEMINI_MODEL || "gemini-flash-latest";
-
-  let response;
+// One request to one model. Returns { response } or { failed: true } for network problems.
+async function requestGemini(model, key, prompt) {
   try {
-    response = await fetch(`${BASE_URL}/${model}:generateContent`, {
+    const response = await fetch(`${BASE_URL}/${model}:generateContent`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": key },
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: { responseMimeType: "application/json", temperature: 0.7 },
       }),
-      signal: AbortSignal.timeout(45000),
+      signal: AbortSignal.timeout(25000),
     });
-  } catch {
-    throw new AppError("Could not reach the AI service. Try again.", 502);
+    return { response };
+  } catch (error) {
+    const reason = error.cause?.code ?? error.cause?.message ?? error.message;
+    console.error(`Gemini fetch failed (${model}, ${error.name}): ${reason}`);
+    return { failed: true };
+  }
+}
+
+// Sends one prompt to Gemini and returns the JSON it answers with.
+// If Gemini is overloaded it tries again, then falls back to a lighter model.
+export async function askGeminiJson(prompt) {
+  const key = process.env.GEMINI_API_KEY?.trim();
+  if (!key) {
+    throw new AppError("AI is not set up yet (missing GEMINI_API_KEY)", 503);
+  }
+  const primary = process.env.GEMINI_MODEL?.trim() || "gemini-flash-latest";
+  const attempts = [primary, primary, FALLBACK_MODEL];
+
+  let response = null;
+  let lastProblem = "busy";
+
+  for (let i = 0; i < attempts.length; i++) {
+    const result = await requestGemini(attempts[i], key, prompt);
+
+    if (result.failed) {
+      lastProblem = "network";
+    } else if (result.response.ok) {
+      response = result.response;
+      break;
+    } else {
+      const status = result.response.status;
+      const detail = await result.response.text().catch(() => "");
+      console.error(`Gemini error ${status} (model ${attempts[i]}):`, detail.slice(0, 300));
+      if (status === 400 || status === 401 || status === 403) {
+        throw new AppError("The AI key was rejected. Check GEMINI_API_KEY in backend/.env", 502);
+      }
+      lastProblem = status === 429 ? "limit" : "busy";
+    }
+
+    if (i < attempts.length - 1) await sleep(1500);
   }
 
-  if (response.status === 429) {
-    throw new AppError("The AI is busy right now (free limit). Wait a minute and try again.", 429);
-  }
-  if (!response.ok) {
-    const detail = await response.text().catch(() => "");
-    console.error(`Gemini error ${response.status} (model ${model}):`, detail.slice(0, 300));
-    throw new AppError("The AI service failed. Try again later.", 502);
+  if (!response) {
+    if (lastProblem === "limit") {
+      throw new AppError("The AI free limit was reached. Wait a minute and try again.", 429);
+    }
+    if (lastProblem === "network") {
+      throw new AppError("Could not reach the AI service. Check your internet and try again.", 502);
+    }
+    throw new AppError("The AI is overloaded right now. Please try again in a minute.", 502);
   }
 
   const data = await response.json();
@@ -46,6 +80,7 @@ export async function askGeminiJson(prompt) {
   try {
     return JSON.parse(cleaned);
   } catch {
+    console.error("Gemini sent text that is not JSON:", text.slice(0, 200));
     throw new AppError("The AI sent back something unreadable. Try again.", 502);
   }
 }
