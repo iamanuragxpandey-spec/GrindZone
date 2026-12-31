@@ -118,3 +118,28 @@ Import `docs/postman/GrindZone.postman_collection.json` into Postman. Log in as 
 - Sprint 7: leaderboard and shop
 - Sprint 8: VS battles (Socket.io)
 - Sprint 9: Android app
+
+## Sprint 6 API
+
+All routes need the login cookie. "Admin" and "Student" are the role that may call it.
+
+| Method | Path | Who | What it does |
+|--------|------|-----|--------------|
+| PATCH | /api/users/:id/ban | Admin | Bans a student. Body: `reason` (3 to 300 characters). 409 if already banned |
+| PATCH | /api/users/:id/unban | Admin | Lifts a ban |
+| POST | /api/appeals | Banned student | Sends an appeal. Body: `message` (10 to 1000). 409 if one is already pending |
+| GET | /api/appeals/mine | Banned student | Lists my appeals |
+| GET | /api/appeals | Admin | Lists all appeals, pending first |
+| PATCH | /api/appeals/:id | Admin | Body: `decision` ("approve" or "reject") and `note`. Approving unbans the user |
+| POST | /api/schedules/generate | Student | Asks the AI for a learning roadmap. Body: `goal`, `details`, `daily_minutes`, `duration_days`, `level`, `days` |
+| POST | /api/schedules | Student | Saves a plan. Body: `title`, `plan` |
+| GET | /api/schedules | Student | Lists my saved plans |
+| DELETE | /api/schedules/:id | Student | Deletes a saved plan |
+| POST | /api/ai/challenge-draft | Admin | AI draft for a new challenge. Body: `topic`, `difficulty`. Nothing is saved |
+
+Other Sprint 6 rules:
+
+- Students only see the challenge dated today. An admin cannot schedule two challenges on the same date (409).
+- Goals are created by accepting an AI plan (one goal per week). They can be deleted but not edited.
+- A banned user can only open the banned page and the appeal form. The ban applies on their next request or page refresh.
+- The AI uses Google Gemini. Put `GEMINI_API_KEY` in `backend/.env`. The key never goes to the frontend.
