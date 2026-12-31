@@ -66,7 +66,7 @@ export async function listForStudent(userId) {
        ON cc.challenge_id = c.id AND cc.user_id = $1
      LEFT JOIN challenge_attempts ca
        ON ca.challenge_id = c.id AND ca.user_id = $1
-     WHERE c.available_on <= CURRENT_DATE
+     WHERE c.available_on = CURRENT_DATE AND c.id = (SELECT MAX(id) FROM challenges WHERE available_on = CURRENT_DATE)
      ORDER BY c.available_on DESC, c.id DESC`,
     [userId],
   );
@@ -94,7 +94,7 @@ export async function findChallenge(id) {
 
 export async function findAvailableChallenge(id) {
   const result = await pool.query(
-    `SELECT ${columns()} FROM challenges WHERE id = $1 AND available_on <= CURRENT_DATE`,
+    `SELECT ${columns()} FROM challenges WHERE id = $1 AND available_on = CURRENT_DATE`,
     [id],
   );
   return result.rows[0];
@@ -103,8 +103,17 @@ export async function findAvailableChallenge(id) {
 // Server-side only: includes the correct answer, used to check submissions.
 export async function findForAnswer(id) {
   const result = await pool.query(
-    `SELECT ${columns("", true)} FROM challenges WHERE id = $1 AND available_on <= CURRENT_DATE`,
+    `SELECT ${columns("", true)} FROM challenges WHERE id = $1 AND available_on = CURRENT_DATE`,
     [id],
+  );
+  return result.rows[0];
+}
+
+// Used to keep it to one challenge per day.
+export async function findOnDate(date, ignoreId) {
+  const result = await pool.query(
+    "SELECT id, title FROM challenges WHERE available_on = COALESCE($1::date, CURRENT_DATE) AND id <> COALESCE($2::int, 0) LIMIT 1",
+    [date, ignoreId],
   );
   return result.rows[0];
 }

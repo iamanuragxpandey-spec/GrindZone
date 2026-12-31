@@ -9,6 +9,7 @@ import {
   findChallenge,
   findAvailableChallenge,
   findForAnswer,
+  findOnDate,
   isCompleted,
   getWrongCount,
   addWrongAttempt,
@@ -24,6 +25,16 @@ function parseId(req) {
     throw new AppError("Invalid challenge id", 400);
   }
   return id;
+}
+
+async function ensureDayIsFree(date, ignoreId) {
+  const taken = await findOnDate(date, ignoreId);
+  if (taken) {
+    throw new AppError(
+      `"${taken.title}" is already set for that day. Only one challenge per day, pick another date.`,
+      409,
+    );
+  }
 }
 
 export async function listChallenges(req, res) {
@@ -49,6 +60,7 @@ export async function createChallenge(req, res) {
     if (error) {
       throw new AppError(error, 400);
     }
+    await ensureDayIsFree(values.available_on, null);
     const challenge = await insertChallenge(values, attachmentPath, req.user.id);
     res.status(201).json({ message: "Challenge created", challenge });
   } catch (error) {
@@ -75,6 +87,7 @@ export async function updateChallenge(req, res) {
     } else if (req.body.remove_attachment === "true") {
       attachmentPath = null;
     }
+    await ensureDayIsFree(values.available_on ?? existing.available_on, id);
     const challenge = await saveChallenge(id, values, attachmentPath);
     if (attachmentPath !== existing.attachment_path) {
       await removeUpload(existing.attachment_path);
