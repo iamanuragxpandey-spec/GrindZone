@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext.jsx";
-import { getGoals, createGoal, updateGoal, deleteGoal } from "../../api/goals.js";
+import { getGoals, updateGoal, deleteGoal } from "../../api/goals.js";
 import { getSchedules } from "../../api/schedules.js";
 import GoalForm from "./GoalForm.jsx";
 import GoalCard from "./GoalCard.jsx";
 
-// Study goals: list, add, edit and delete. Used on the planner page and the admin goals page.
+// Study goals: list, edit and delete. Students get their goals from accepted AI plans.
 export default function GoalsSection() {
   const { user } = useAuth();
   const isAdmin = user.role === "admin";
@@ -14,7 +14,7 @@ export default function GoalsSection() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  // null = form closed, {} = new goal, goal object = editing that goal
+  // null = form closed, goal object = editing that goal
   const [editing, setEditing] = useState(null);
   const [plans, setPlans] = useState([]);
 
@@ -46,17 +46,10 @@ export default function GoalsSection() {
     setGoals(await getGoals());
   }
 
-  function openForm(goal = {}) {
+  function openForm(goal) {
     setNotice("");
     setError("");
     setEditing(goal);
-  }
-
-  async function handleCreate(data) {
-    await createGoal(data);
-    await reload();
-    setEditing(null);
-    setNotice("Goal added");
   }
 
   async function handleUpdate(data) {
@@ -79,7 +72,6 @@ export default function GoalsSection() {
     }
   }
 
-  const isEditingExisting = editing && editing.id;
   const doneCount = goals.filter((g) => g.status === "done").length;
 
   // A goal made from an AI plan week has the same title and subject as that week.
@@ -94,24 +86,14 @@ export default function GoalsSection() {
 
   return (
     <section>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-xs font-black tracking-[0.15em] text-neon">
-            {isAdmin ? "ADMIN VIEW: ALL GOALS" : "MY STUDY GOALS"}
-          </p>
-          <h2 className="mt-1 text-2xl font-black sm:text-3xl">Study goals</h2>
-          <p className="mt-1 text-muted">
-            {goals.length} total, {doneCount} done
-          </p>
-        </div>
-        {!isAdmin && (
-          <button
-            onClick={() => openForm()}
-            className="rounded-xl bg-brand px-5 py-3 font-black text-white"
-          >
-            Add goal
-          </button>
-        )}
+      <div>
+        <p className="text-xs font-black tracking-[0.15em] text-neon">
+          {isAdmin ? "ADMIN VIEW: ALL GOALS" : "MY STUDY GOALS"}
+        </p>
+        <h2 className="mt-1 text-2xl font-black sm:text-3xl">Study goals</h2>
+        <p className="mt-1 text-muted">
+          {goals.length} total, {doneCount} done
+        </p>
       </div>
 
       {notice && (
@@ -124,10 +106,10 @@ export default function GoalsSection() {
       {editing && (
         <div className="mt-6">
           <GoalForm
-            key={editing.id ?? "new"}
-            initial={isEditingExisting ? editing : null}
-            topics={isEditingExisting ? topicsFor(editing) : null}
-            onSubmit={isEditingExisting ? handleUpdate : handleCreate}
+            key={editing.id}
+            initial={editing}
+            topics={topicsFor(editing)}
+            onSubmit={handleUpdate}
             onCancel={() => setEditing(null)}
           />
         </div>
@@ -137,7 +119,9 @@ export default function GoalsSection() {
         {loading && <p className="text-muted">Loading goals...</p>}
         {!loading && goals.length === 0 && (
           <p className="text-muted">
-            {isAdmin ? "No student goals yet." : "No goals yet. Click the Add goal button to create your first one."}
+            {isAdmin
+              ? "No student goals yet."
+              : "No goals yet. Make an AI plan and accept it, and its weekly goals will show up here."}
           </p>
         )}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
