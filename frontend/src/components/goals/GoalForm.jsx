@@ -14,13 +14,15 @@ const EMPTY = {
 const selectClass =
   "w-full rounded-xl border border-line bg-[#0c121c] px-3 py-3 text-white outline-none focus:border-[#526687]";
 
-export default function GoalForm({ initial, onSubmit, onCancel }) {
+// topics is set when the goal came from an AI plan week. Then the title and subject are fixed.
+export default function GoalForm({ initial, topics, onSubmit, onCancel }) {
   const [form, setForm] = useState(
     initial ? { ...EMPTY, ...initial, due_date: initial.due_date ?? "" } : EMPTY,
   );
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const fromPlan = Boolean(topics?.length);
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -51,7 +53,9 @@ export default function GoalForm({ initial, onSubmit, onCancel }) {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="rounded-3xl border border-line bg-panel p-6">
-      <h2 className="text-2xl font-black">{initial ? "Edit goal" : "New study goal"}</h2>
+      <h2 className="text-2xl font-black">
+        {fromPlan ? "Edit week goal" : initial ? "Edit goal" : "New study goal"}
+      </h2>
 
       {serverError && (
         <p className="mt-4 rounded-xl border border-danger bg-danger/10 px-3 py-2 text-sm text-danger">
@@ -59,10 +63,31 @@ export default function GoalForm({ initial, onSubmit, onCancel }) {
         </p>
       )}
 
-      <FormField label="Title" id="title" type="text" placeholder="Finish JavaScript arrays"
-        value={form.title} onChange={handleChange} error={errors.title} />
-      <FormField label="Subject" id="subject" type="text" placeholder="JavaScript"
-        value={form.subject} onChange={handleChange} error={errors.subject} />
+      {fromPlan ? (
+        <div className="mt-4 rounded-2xl border border-line bg-[#090d16] p-4">
+          <p className="text-xs font-black tracking-[0.15em] text-neon">FROM YOUR AI PLAN</p>
+          <p className="mt-2 text-xl font-black">{form.title}</p>
+          <p className="text-sm font-bold text-neon">{form.subject}</p>
+          <p className="mt-3 text-xs font-bold text-muted">Topics this week</p>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {topics.map((topic) => (
+              <li
+                key={topic}
+                className="rounded-full border border-line bg-panel2 px-3 py-1 text-xs text-muted"
+              >
+                {topic}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <>
+          <FormField label="Title" id="title" type="text" placeholder="Finish JavaScript arrays"
+            value={form.title} onChange={handleChange} error={errors.title} />
+          <FormField label="Subject" id="subject" type="text" placeholder="JavaScript"
+            value={form.subject} onChange={handleChange} error={errors.subject} />
+        </>
+      )}
 
       <div className="grid gap-x-4 sm:grid-cols-2">
         <div className="mt-4">

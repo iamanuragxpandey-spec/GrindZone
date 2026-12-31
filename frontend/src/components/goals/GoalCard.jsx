@@ -10,9 +10,12 @@ const PRIORITY_STYLE = {
   high: "text-danger",
 };
 
-export default function GoalCard({ goal, canEdit, canDelete, showOwner, onEdit, onDelete }) {
+export default function GoalCard({ goal, topics, canEdit, canDelete, showOwner, onEdit, onDelete }) {
   return (
     <div className="rounded-2xl border border-line bg-panel p-5">
+      {topics?.length > 0 && (
+        <p className="mb-2 text-[11px] font-black tracking-[0.15em] text-neon">FROM YOUR AI PLAN</p>
+      )}
       <div className="flex items-start justify-between gap-3">
         <h3 className="break-words text-lg font-bold">{goal.title}</h3>
         <span
@@ -23,6 +26,19 @@ export default function GoalCard({ goal, canEdit, canDelete, showOwner, onEdit, 
       </div>
 
       <p className="mt-1 text-sm font-bold text-neon">{goal.subject}</p>
+
+      {topics?.length > 0 && (
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {topics.map((topic) => (
+            <li
+              key={topic}
+              className="rounded-full border border-line bg-panel2 px-3 py-1 text-xs text-muted"
+            >
+              {topic}
+            </li>
+          ))}
+        </ul>
+      )}
 
       <div className="mt-3 space-y-1 text-sm text-muted">
         <p>

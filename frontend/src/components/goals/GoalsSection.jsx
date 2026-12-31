@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { getGoals, createGoal, updateGoal, deleteGoal } from "../../api/goals.js";
+import { getSchedules } from "../../api/schedules.js";
 import GoalForm from "./GoalForm.jsx";
 import GoalCard from "./GoalCard.jsx";
 
@@ -15,9 +16,17 @@ export default function GoalsSection() {
   const [notice, setNotice] = useState("");
   // null = form closed, {} = new goal, goal object = editing that goal
   const [editing, setEditing] = useState(null);
+  const [plans, setPlans] = useState([]);
 
   useEffect(() => {
     let ignore = false;
+    if (!isAdmin) {
+      getSchedules()
+        .then((data) => {
+          if (!ignore) setPlans(data.schedules);
+        })
+        .catch(() => {});
+    }
     getGoals()
       .then((data) => {
         if (!ignore) setGoals(data);
@@ -31,7 +40,7 @@ export default function GoalsSection() {
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [isAdmin]);
 
   async function reload() {
     setGoals(await getGoals());
@@ -73,6 +82,16 @@ export default function GoalsSection() {
   const isEditingExisting = editing && editing.id;
   const doneCount = goals.filter((g) => g.status === "done").length;
 
+  // A goal made from an AI plan week has the same title and subject as that week.
+  function topicsFor(goal) {
+    for (const s of plans) {
+      if ((s.plan.goal || s.plan.title).slice(0, 50) !== goal.subject) continue;
+      const week = s.plan.weeks?.find((w) => w.title.slice(0, 100) === goal.title);
+      if (week) return week.topics;
+    }
+    return null;
+  }
+
   return (
     <section>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -107,6 +126,7 @@ export default function GoalsSection() {
           <GoalForm
             key={editing.id ?? "new"}
             initial={isEditingExisting ? editing : null}
+            topics={isEditingExisting ? topicsFor(editing) : null}
             onSubmit={isEditingExisting ? handleUpdate : handleCreate}
             onCancel={() => setEditing(null)}
           />
@@ -128,6 +148,7 @@ export default function GoalsSection() {
               canEdit={goal.user_id === user.id}
               canDelete={goal.user_id === user.id || isAdmin}
               showOwner={isAdmin}
+              topics={topicsFor(goal)}
               onEdit={openForm}
               onDelete={handleDelete}
             />

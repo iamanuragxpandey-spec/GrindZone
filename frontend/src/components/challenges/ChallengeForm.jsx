@@ -30,6 +30,7 @@ function validate(form, file) {
     errors.description = "Description must be at least 10 characters";
   }
   if (form.correct_answer.trim().length < 1) errors.correct_answer = "Enter the correct answer";
+  if (!form.available_on) errors.available_on = "Pick the day for this challenge";
   const optionLines = form.options.split("\n").map((line) => line.trim()).filter(Boolean);
   if (optionLines.length === 1 || optionLines.length > 6) errors.options = "Use 2 to 6 options, one per line, or leave it empty";
   const answerText = form.correct_answer.trim().toLowerCase();
@@ -57,7 +58,7 @@ export default function ChallengeForm({ challenge, onSaved, onCancel }) {
     difficulty: challenge?.difficulty ?? "easy",
     xp_reward: String(challenge?.xp_reward ?? 10),
     coin_reward: String(challenge?.coin_reward ?? 5),
-    available_on: challenge?.available_on ?? "",
+    available_on: challenge?.available_on ?? new Date().toLocaleDateString("en-CA"),
     correct_answer: challenge?.correct_answer ?? "",
     options: (challenge?.options ?? []).join("\n"),
   });
@@ -171,7 +172,7 @@ export default function ChallengeForm({ challenge, onSaved, onCancel }) {
             className={inputClass}
           />
         </Field>
-        <Field label="Available from">
+        <Field label="Day students see it" error={errors.available_on}>
           <input
             name="available_on"
             type="date"
