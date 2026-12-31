@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext.jsx";
-import { getGoals, updateGoal, deleteGoal } from "../../api/goals.js";
+import { getGoals, deleteGoal } from "../../api/goals.js";
 import { getSchedules } from "../../api/schedules.js";
-import GoalForm from "./GoalForm.jsx";
 import GoalCard from "./GoalCard.jsx";
 
-// Study goals: list, edit and delete. Students get their goals from accepted AI plans.
+// Study goals made from accepted AI plans. Students can look at them and delete them.
 export default function GoalsSection() {
   const { user } = useAuth();
   const isAdmin = user.role === "admin";
@@ -14,8 +13,6 @@ export default function GoalsSection() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  // null = form closed, goal object = editing that goal
-  const [editing, setEditing] = useState(null);
   const [plans, setPlans] = useState([]);
 
   useEffect(() => {
@@ -41,23 +38,6 @@ export default function GoalsSection() {
       ignore = true;
     };
   }, [isAdmin]);
-
-  async function reload() {
-    setGoals(await getGoals());
-  }
-
-  function openForm(goal) {
-    setNotice("");
-    setError("");
-    setEditing(goal);
-  }
-
-  async function handleUpdate(data) {
-    await updateGoal(editing.id, data);
-    await reload();
-    setEditing(null);
-    setNotice("Goal updated");
-  }
 
   async function handleDelete(goal) {
     if (!window.confirm(`Delete "${goal.title}"?`)) return;
@@ -103,18 +83,6 @@ export default function GoalsSection() {
         <p className="mt-6 rounded-xl border border-danger bg-danger/10 px-3 py-2 text-sm text-danger">{error}</p>
       )}
 
-      {editing && (
-        <div className="mt-6">
-          <GoalForm
-            key={editing.id}
-            initial={editing}
-            topics={topicsFor(editing)}
-            onSubmit={handleUpdate}
-            onCancel={() => setEditing(null)}
-          />
-        </div>
-      )}
-
       <div className="mt-8">
         {loading && <p className="text-muted">Loading goals...</p>}
         {!loading && goals.length === 0 && (
@@ -129,11 +97,9 @@ export default function GoalsSection() {
             <GoalCard
               key={goal.id}
               goal={goal}
-              canEdit={goal.user_id === user.id}
+              topics={topicsFor(goal)}
               canDelete={goal.user_id === user.id || isAdmin}
               showOwner={isAdmin}
-              topics={topicsFor(goal)}
-              onEdit={openForm}
               onDelete={handleDelete}
             />
           ))}
