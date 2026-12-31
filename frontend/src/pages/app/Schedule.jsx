@@ -60,6 +60,9 @@ export default function Schedule() {
   const [accepted, setAccepted] = useState(false);
   const [saved, setSaved] = useState([]);
   const [openId, setOpenId] = useState(null);
+  const [tab, setTab] = useState(() =>
+    new URLSearchParams(window.location.search).get("tab") === "goals" ? "goals" : "plan",
+  );
 
   const [generating, setGenerating] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -155,13 +158,31 @@ export default function Schedule() {
           Tell GrindZone what you want to learn. AI builds the schedule.
         </p>
 
+        <div className="mt-6 flex gap-2 border-b border-line">
+          {[
+            ["plan", "AI plan"],
+            ["goals", "My goals"],
+          ].map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setTab(key)}
+              className={`-mb-px border-b-2 px-4 py-3 text-sm font-black ${
+                tab === key ? "border-brand text-white" : "border-transparent text-muted hover:text-white"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
         {error && (
           <p className="mt-6 rounded-xl border border-danger bg-danger/10 px-3 py-2 text-sm text-danger">
             {error}
           </p>
         )}
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <div className={`mt-6 gap-6 lg:grid-cols-2 ${tab === "plan" ? "grid" : "hidden"}`}>
           <form
             onSubmit={handleSubmit}
             className="h-fit rounded-[22px] border border-line bg-panel p-6"
@@ -292,12 +313,12 @@ export default function Schedule() {
           </section>
         </div>
 
-        <div className="mt-12 border-t border-line pt-10">
+        <div className={`mt-8 ${tab === "goals" ? "" : "hidden"}`}>
           <GoalsSection />
         </div>
 
         {saved.length > 0 && (
-          <section className="mt-10">
+          <section className={`mt-10 ${tab === "plan" ? "" : "hidden"}`}>
             <h2 className="text-2xl font-black">Saved plans</h2>
             <div className="mt-4 grid gap-3 lg:grid-cols-2">
               {saved.map((item) => (
