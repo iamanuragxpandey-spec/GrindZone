@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { createChallenge, updateChallenge } from "../../api/challenges.js";
+import { generateChallengeDraft } from "../../api/ai.js";
 
 const ATTACHMENT_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
 const MAX_ATTACHMENT = 5 * 1024 * 1024;
@@ -67,11 +68,40 @@ export default function ChallengeForm({ challenge, onSaved, onCancel }) {
   const [errors, setErrors] = useState({});
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [aiTopic, setAiTopic] = useState("");
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiError, setAiError] = useState("");
 
   function change(e) {
     const { name, value } = e.target;
     setForm({ ...form, [name]: value });
     setErrors({ ...errors, [name]: undefined });
+  }
+
+  async function fillWithAi() {
+    setAiError("");
+    if (aiTopic.trim().length < 2) {
+      setAiError("Type a topic first");
+      return;
+    }
+    setAiBusy(true);
+    try {
+      const { draft } = await generateChallengeDraft(aiTopic.trim(), form.difficulty);
+      setForm({
+        ...form,
+        title: draft.title,
+        subject: draft.subject,
+        description: draft.description,
+        difficulty: draft.difficulty,
+        correct_answer: draft.correct_answer,
+        options: draft.options.join("\n"),
+      });
+      setErrors({});
+    } catch (err) {
+      setAiError(err.message);
+    } finally {
+      setAiBusy(false);
+    }
   }
 
   async function handleSubmit(e) {
@@ -118,6 +148,32 @@ export default function ChallengeForm({ challenge, onSaved, onCancel }) {
         <p className="mt-4 rounded-xl border border-danger bg-danger/10 px-3 py-2 text-sm text-danger">
           {error}
         </p>
+      )}
+
+      {!challenge && (
+        <div className="mt-4 rounded-2xl border border-line bg-[#090d16] p-4">
+          <p className="text-xs font-black tracking-[0.15em] text-neon">AI DRAFT</p>
+          <p className="mt-1 text-sm text-muted">
+            Type a topic and the AI fills the form. Check and fix it before you save.
+          </p>
+          <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+            <input
+              value={aiTopic}
+              onChange={(e) => setAiTopic(e.target.value)}
+              placeholder="Topic, e.g. Python lists"
+              className="w-full rounded-xl border border-line bg-panel2 px-3 py-2 text-white outline-none focus:border-brand"
+            />
+            <button
+              type="button"
+              onClick={fillWithAi}
+              disabled={aiBusy}
+              className="shrink-0 rounded-xl bg-brand px-5 py-2 font-black text-white disabled:opacity-60"
+            >
+              {aiBusy ? "Thinking..." : "Generate with AI"}
+            </button>
+          </div>
+          {aiError && <p className="mt-2 text-sm text-danger">{aiError}</p>}
+        </div>
       )}
 
       <Field label="Title" error={errors.title}>
