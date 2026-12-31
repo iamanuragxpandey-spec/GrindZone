@@ -6,6 +6,7 @@ import Avatar from "../../components/ui/Avatar.jsx";
 import { getChallenges } from "../../api/challenges.js";
 import { getGoals } from "../../api/goals.js";
 import { getUsers } from "../../api/users.js";
+import { getSchedules } from "../../api/schedules.js";
 import { getLevel } from "../../utils/level.js";
 
 function greeting() {
@@ -32,10 +33,33 @@ function formatTime(value) {
   });
 }
 
+// Which day of the saved plan is today, and what should the student study?
+function todayInPlan(schedule) {
+  const plan = schedule?.plan;
+  if (!plan?.weeks?.length) return null;
+
+  const start = new Date(schedule.created_at);
+  start.setHours(0, 0, 0, 0);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const dayNumber = Math.round((today - start) / 86400000) + 1;
+  const total = plan.duration_days ?? plan.weeks.length * 7;
+  const goalName = plan.goal || plan.title;
+
+  if (dayNumber > total) {
+    return { finished: true, total, goalName };
+  }
+  const weekIndex = Math.min(Math.floor((dayNumber - 1) / 7), plan.weeks.length - 1);
+  const week = plan.weeks[weekIndex];
+  const topic = week.topics[((dayNumber - 1) % 7) % week.topics.length];
+  return { finished: false, dayNumber, total, goalName, week, topic };
+}
+
 function StatCard({ label, value, tone = "text-white", children }) {
   return (
-    <div className="rounded-[22px] border border-line bg-panel p-6">
-      <p className="text-sm font-bold uppercase tracking-wide text-muted">{label}</p>
+    <div className="rounded-[22px] border border-line bg-panel p-5">
+      <p className="text-xs font-bold uppercase tracking-wide text-muted">{label}</p>
       <p className={`mt-3 text-4xl font-bold ${tone}`}>{value}</p>
       {children}
     </div>
@@ -47,18 +71,26 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const isAdmin = user.role === "admin";
   const { level, into, needed } = getLevel(user.xp);
-  const [data, setData] = useState({ challenges: null, goals: [], users: [] });
+  const [data, setData] = useState({ challenges: null, goals: [], users: [], schedules: [] });
 
   useEffect(() => {
     let ignore = false;
-    const requests = [getChallenges(), getGoals()];
-    if (isAdmin) requests.push(getUsers());
-    Promise.allSettled(requests).then(([challenges, goals, users]) => {
+    const requests = { challenges: getChallenges(), goals: getGoals() };
+    if (isAdmin) requests.users = getUsers();
+    else requests.schedules = getSchedules();
+    const keys = Object.keys(requests);
+
+    Promise.allSettled(Object.values(requests)).then((results) => {
       if (ignore) return;
+      const out = {};
+      keys.forEach((key, i) => {
+        out[key] = results[i].status === "fulfilled" ? results[i].value : null;
+      });
       setData({
-        challenges: challenges.status === "fulfilled" ? challenges.value.challenges : [],
-        goals: goals.status === "fulfilled" ? goals.value : [],
-        users: users?.status === "fulfilled" ? users.value : [],
+        challenges: out.challenges ? out.challenges.challenges : [],
+        goals: out.goals ?? [],
+        users: out.users ?? [],
+        schedules: out.schedules?.schedules ?? [],
       });
     });
     return () => {
@@ -81,6 +113,9 @@ export default function Dashboard() {
   const completions = challenges.reduce((sum, item) => sum + (item.completions ?? 0), 0);
   const show = (value) => (loaded ? value.toLocaleString() : "-");
 
+  const activeSchedule = data.schedules.find((s) => s.plan?.weeks?.length);
+  const today = activeSchedule ? todayInPlan(activeSchedule) : null;
+
   let featuredBlock;
   if (isAdmin) {
     featuredBlock = {
@@ -89,36 +124,54 @@ export default function Dashboard() {
       text: "Create, edit and delete daily challenges. Students earn XP and coins when they finish them.",
       to: "/admin/challenges",
       button: "Manage challenges",
-      meta: null,
+      focus: false,
     };
-  } else if (featured) {
-    featuredBlock = {
-      eyebrow: `TODAY'S CHALLENGE — ${featured.subject.toUpperCase()}`,
-      title: featured.title,
-      text: featured.description,
-      to: "/challenges",
-      button: "Open challenge",
-      meta: `+${featured.xp_reward} XP · +${featured.coin_reward} coins`,
-    };
-  } else if (loaded) {
-    featuredBlock = {
-      eyebrow: "ALL CAUGHT UP",
-      title: "No open challenges",
-      text: "You finished everything that is available. Check back later, or work on a study goal.",
-      to: "/goals",
-      button: "Open my goals",
-      meta: null,
-    };
-  } else {
+  } else if (!loaded) {
     featuredBlock = {
       eyebrow: "LOADING",
       title: "Getting your day ready...",
       text: "",
-      to: "/challenges",
-      button: "Open challenges",
-      meta: null,
+      to: "/schedule",
+      button: "Open my plan",
+      focus: false,
+    };
+  } else if (today && !today.finished) {
+    const others = today.week.topics.filter((t) => t !== today.topic);
+    featuredBlock = {
+      eyebrow: `DAY ${today.dayNumber} / ${today.total} — ${today.goalName.toUpperCase()}`,
+      title: today.topic,
+      text: `From ${today.week.title}.${others.length ? ` This week also covers: ${others.join(", ")}.` : ""}`,
+      to: "/schedule",
+      button: "Open my plan",
+      focus: true,
+    };
+  } else if (today?.finished) {
+    featuredBlock = {
+      eyebrow: `PLAN COMPLETE — ${today.goalName.toUpperCase()}`,
+      title: "You finished your roadmap",
+      text: "Nice work. Make a new plan to keep the streak going.",
+      to: "/schedule",
+      button: "Make a new plan",
+      focus: false,
+    };
+  } else {
+    featuredBlock = {
+      eyebrow: "NO PLAN YET",
+      title: "Let the AI build your plan",
+      text: "Tell GrindZone what you want to learn and how much time you have. Your daily topic shows up here.",
+      to: "/schedule",
+      button: "Create my plan",
+      focus: false,
     };
   }
+
+  const planLabel = isAdmin
+    ? null
+    : !loaded
+      ? null
+      : today && !today.finished
+        ? { text: "AI plan active", tone: "text-good" }
+        : { text: "No active plan", tone: "text-muted" };
 
   const sideCards = isAdmin
     ? [
@@ -126,8 +179,22 @@ export default function Dashboard() {
         { label: "STUDY GOALS", title: `${show(goals.length)} total`, to: "/goals", button: "Review goals", color: "bg-brand2" },
       ]
     : [
-        { label: "STUDY GOALS", title: loaded ? `${doneGoals} of ${goals.length} done` : "-", to: "/goals", button: "Open goals", color: "bg-brand" },
-        { label: "PROFILE", title: user.avatar_path ? "Your profile" : "Add your picture", to: "/profile", button: "Open profile", color: "bg-brand2" },
+        {
+          label: "DAILY CHALLENGE",
+          title: !loaded ? "-" : featured ? featured.title : "All caught up",
+          meta: featured ? `+${featured.xp_reward} XP · +${featured.coin_reward} coins` : null,
+          to: "/challenges",
+          button: "Play Challenge",
+          color: "bg-brand2",
+        },
+        {
+          label: "STUDY GOALS",
+          title: loaded ? `${doneGoals} of ${goals.length} done` : "-",
+          meta: null,
+          to: "/schedule?tab=goals",
+          button: "Open goals",
+          color: "bg-brand",
+        },
       ];
 
   const role = user.role.charAt(0).toUpperCase() + user.role.slice(1);
@@ -164,11 +231,11 @@ export default function Dashboard() {
       </AppHeader>
 
       <main className="mx-auto w-full max-w-[1600px] px-5 py-10 sm:px-8 lg:px-12">
-        <p className="text-sm font-bold text-neon">
+        <p className="text-xs font-black tracking-[0.15em] text-neon">
           {isAdmin ? "ADMIN COMMAND CENTER" : "STUDENT COMMAND CENTER"}
         </p>
         <h1 className="mt-2 text-3xl font-bold sm:text-4xl lg:text-[44px]">
-          {greeting()}, {user.name} 👋
+          {greeting()}, {user.name}
         </h1>
 
         <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -198,11 +265,7 @@ export default function Dashboard() {
 
         <div className="mt-12 flex items-center justify-between gap-3">
           <h2 className="text-2xl font-bold sm:text-3xl">Today&apos;s Grind</h2>
-          {!isAdmin && loaded && (
-            <p className="text-sm font-bold text-good">
-              {openChallenges.length} open challenge{openChallenges.length === 1 ? "" : "s"}
-            </p>
-          )}
+          {planLabel && <p className={`text-sm font-bold ${planLabel.tone}`}>{planLabel.text}</p>}
         </div>
 
         <div className="mt-5 grid gap-5 lg:grid-cols-[1.7fr_1fr]">
@@ -212,24 +275,27 @@ export default function Dashboard() {
             {featuredBlock.text && (
               <p className="mt-3 line-clamp-3 max-w-3xl text-lg text-muted">{featuredBlock.text}</p>
             )}
-            {featuredBlock.meta && (
-              <p className="mt-4 text-sm font-bold text-gold">{featuredBlock.meta}</p>
-            )}
-            <div className="mt-auto pt-8">
+            <div className="mt-auto flex flex-wrap items-center gap-3 pt-8">
               <Link
                 to={featuredBlock.to}
                 className="inline-block rounded-[14px] bg-brand px-7 py-4 font-bold text-white"
               >
                 {featuredBlock.button}
               </Link>
+              {featuredBlock.focus && (
+                <span className="rounded-[14px] border border-line px-5 py-4 text-sm font-bold text-muted">
+                  Start Focus Session: coming next sprint
+                </span>
+              )}
             </div>
           </article>
 
           <div className="grid gap-5">
             {sideCards.map((card) => (
               <article key={card.label} className="flex flex-col rounded-[22px] border border-line bg-panel p-6">
-                <p className="text-sm font-bold uppercase tracking-wide text-muted">{card.label}</p>
+                <p className="text-xs font-bold uppercase tracking-wide text-muted">{card.label}</p>
                 <p className="mt-3 text-2xl font-bold sm:text-3xl">{card.title}</p>
+                {card.meta && <p className="mt-2 text-sm font-bold text-gold">{card.meta}</p>}
                 <Link
                   to={card.to}
                   className={`mt-6 block rounded-[14px] px-5 py-3.5 text-center font-bold text-white ${card.color}`}

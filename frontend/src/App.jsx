@@ -11,7 +11,10 @@ import AdminUsers from "./pages/admin/AdminUsers.jsx";
 import Profile from "./pages/app/Profile.jsx";
 import Challenges from "./pages/app/Challenges.jsx";
 import AdminChallenges from "./pages/admin/AdminChallenges.jsx";
+import AdminAppeals from "./pages/admin/AdminAppeals.jsx";
 import RoleRoute from "./routes/RoleRoute.jsx";
+import Banned from "./pages/app/Banned.jsx";
+import Schedule from "./pages/app/Schedule.jsx";
 
 export default function App() {
   return (
@@ -22,6 +25,8 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/terms" element={<Terms />} />
+        <Route path="/banned" element={<Banned />} />
+      <Route path="/schedule" element={<ProtectedRoute><RoleRoute roles={["student"]}><Schedule /></RoleRoute></ProtectedRoute>} />
         <Route
           path="/dashboard"
           element={
@@ -33,6 +38,7 @@ export default function App() {
       <Route path="/goals" element={<ProtectedRoute><Goals /></ProtectedRoute>} />
       <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
       <Route path="/challenges" element={<ProtectedRoute><RoleRoute roles={["student"]}><Challenges /></RoleRoute></ProtectedRoute>} />
+      <Route path="/admin/appeals" element={<ProtectedRoute><RoleRoute roles={["admin"]}><AdminAppeals /></RoleRoute></ProtectedRoute>} />
       <Route path="/admin/challenges" element={<ProtectedRoute><RoleRoute roles={["admin"]}><AdminChallenges /></RoleRoute></ProtectedRoute>} />
       <Route path="/admin/users" element={<ProtectedRoute><RoleRoute roles={["admin"]}><AdminUsers /></RoleRoute></ProtectedRoute>} />
       </Routes>

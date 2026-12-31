@@ -74,16 +74,7 @@ export function NotebookPage({ className = "" }) {
           Revise 20 flashcards
         </text>
 
-        <g transform="rotate(-12 296 290)">
-          <circle cx="296" cy="290" r="44" fill="none" stroke="#6a4cf5" strokeWidth="4" />
-          <circle cx="296" cy="290" r="37" fill="none" stroke="#6a4cf5" strokeWidth="1.5" />
-          <text x="296" y="292" textAnchor="middle" fontFamily="Caveat, cursive" fontSize="30" fontWeight="600" fill="#6a4cf5">
-            +10 XP
-          </text>
-          <text x="296" y="312" textAnchor="middle" fontFamily="Caveat, cursive" fontSize="20" fontWeight="600" fill="#6a4cf5">
-            +5 coins
-          </text>
-        </g>
+      
       </g>
 
       <g transform="translate(150 392) rotate(-18)">
