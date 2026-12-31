@@ -50,7 +50,7 @@ export async function generateSchedule(req, res) {
   if (!plan) {
     throw new AppError("The AI could not build a usable plan. Try again.", 502);
   }
-  res.json({ plan: { ...plan, goal: value.goal, duration_days: value.duration_days } });
+  res.json({ plan: { ...plan, goal: value.goal, duration_days: value.duration_days, daily_minutes: value.daily_minutes } });
 }
 
 export async function saveSchedule(req, res) {

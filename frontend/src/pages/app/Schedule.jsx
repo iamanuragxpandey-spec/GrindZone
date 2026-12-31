@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import AppHeader from "../../components/layout/AppHeader.jsx";
 import GoalsSection from "../../components/goals/GoalsSection.jsx";
+import { createGoal } from "../../api/goals.js";
 import {
   generateSchedule,
   saveSchedule,
@@ -48,6 +49,33 @@ function PlanView({ plan, showTitle = true }) {
   );
 }
 
+// Every week of an accepted plan becomes a study goal, due at the end of that week.
+async function addWeeklyGoals(plan) {
+  const subject = (plan.goal || plan.title).slice(0, 50);
+  const minutes = plan.daily_minutes ?? 60;
+  let added = 0;
+  let lastError = "";
+  for (let i = 0; i < plan.weeks.length; i++) {
+    const due = new Date();
+    due.setDate(due.getDate() + (i + 1) * 7);
+    const dueDate = `${due.getFullYear()}-${String(due.getMonth() + 1).padStart(2, "0")}-${String(due.getDate()).padStart(2, "0")}`;
+    try {
+      await createGoal({
+        title: plan.weeks[i].title.slice(0, 100),
+        subject,
+        priority: "medium",
+        daily_minutes: minutes,
+        due_date: dueDate,
+        status: "todo",
+      });
+      added++;
+    } catch (err) {
+      lastError = err.message;
+    }
+  }
+  return { added, lastError };
+}
+
 export default function Schedule() {
   const [goal, setGoal] = useState("");
   const [details, setDetails] = useState("");
@@ -60,6 +88,7 @@ export default function Schedule() {
   const [accepted, setAccepted] = useState(false);
   const [saved, setSaved] = useState([]);
   const [openId, setOpenId] = useState(null);
+  const [goalsVersion, setGoalsVersion] = useState(0);
   const [tab, setTab] = useState(() =>
     new URLSearchParams(window.location.search).get("tab") === "goals" ? "goals" : "plan",
   );
@@ -122,9 +151,11 @@ export default function Schedule() {
     setSaving(true);
     try {
       const data = await saveSchedule(plan.title, plan);
+      const result = await addWeeklyGoals(plan);
+      setGoalsVersion((v) => v + 1);
       setSaved((list) => [data.schedule, ...list]);
       setAccepted(true);
-      setInfo("Plan accepted and saved. You can find it under Saved plans.");
+      setInfo(`Plan saved. ${result.added} of ${plan.weeks.length} weekly goals were added to My goals.${result.lastError ? ` (${result.lastError})` : ""}`);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -314,7 +345,7 @@ export default function Schedule() {
         </div>
 
         <div className={`mt-8 ${tab === "goals" ? "" : "hidden"}`}>
-          <GoalsSection />
+          <GoalsSection key={goalsVersion} />
         </div>
 
         {saved.length > 0 && (

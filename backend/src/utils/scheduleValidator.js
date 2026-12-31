@@ -66,6 +66,10 @@ export function cleanPlan(raw, maxWeeks = 13) {
   return {
     title: text(raw.title, 80) || "Learning roadmap",
     goal: text(raw.goal, 80),
+    daily_minutes:
+      Number.isInteger(raw.daily_minutes) && raw.daily_minutes >= 15 && raw.daily_minutes <= 240
+        ? raw.daily_minutes
+        : null,
     duration_days:
       Number.isInteger(raw.duration_days) && raw.duration_days >= 7 && raw.duration_days <= 90
         ? raw.duration_days
